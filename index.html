@@ -1,0 +1,3743 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="PVZ三體戰爭" />
+<meta name="theme-color" content="#102818" />
+<link rel="icon" href="data:," />
+<title>植物大戰殭屍：最後的戰爭・三體融合版 v6.1（五大特技・全裝置智慧偵測版）</title>
+<style>
+  :root {
+    --bg-deep: #0b1b11;
+    --panel: rgba(16, 36, 23, 0.92);
+    --panel-solid: #122a1b;
+    --panel-soft: #1a3a26;
+    --line: rgba(132, 214, 134, 0.34);
+    --ink: #eef9ed;
+    --ink-soft: #a7cba8;
+    --accent: #ffc422;
+    --accent-d: #c98a00;
+    --green: #43c653;
+    --green-d: #258734;
+    --blue: #38b6ff;
+    --ice: #72efdd;
+    --purple: #b565f7;
+    --danger: #ff4f5e;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  input, textarea, select {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 20%, #1a3f24 0%, #0a180f 100%);
+    color: var(--ink);
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+    touch-action: manipulation;
+  }
+
+  /* ================= 全裝置響應式外框 ================= */
+  .app-shell {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+    gap: 10px;
+    overflow: hidden;
+  }
+
+  .side-panel {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    background: var(--panel);
+    border: 2px solid var(--line);
+    border-radius: 16px;
+    padding: 10px;
+    overflow-y: auto;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+  }
+  .panel-title {
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 6px;
+    margin: 0;
+  }
+  .info-card {
+    background: rgba(8, 22, 13, 0.72);
+    border: 1px solid rgba(132, 214, 134, 0.24);
+    border-radius: 12px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .squad-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  .squad-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255,255,255,0.05);
+    border-radius: 9px;
+    padding: 4px 8px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .squad-row .sq-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-right: 6px;
+  }
+  .squad-row .sq-cnt {
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    font-weight: 900;
+  }
+
+  /* 主戰場容器 */
+  .stage-wrap {
+    position: relative;
+    flex: 1 1 auto;
+    height: 100%;
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    overflow: hidden;
+    background: #1a331d;
+    border-radius: 0;
+    box-shadow: 0 0 36px rgba(0,0,0,0.65);
+  }
+  canvas#gameCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+
+  /* 裝置模式專屬微調 */
+  body.dev-phone .stage-wrap {
+    max-width: 100%;
+    border-radius: 0;
+  }
+  body.dev-ipad .app-shell {
+    padding: max(8px, var(--safe-top)) max(10px, var(--safe-right)) max(8px, var(--safe-bottom)) max(10px, var(--safe-left));
+  }
+  body.dev-ipad .stage-wrap {
+    max-width: 660px;
+    border-radius: 18px;
+    border: 2px solid var(--line);
+  }
+  body.dev-ipad-clean .stage-wrap {
+    max-width: 780px;
+    border-radius: 16px;
+    border: 2px solid rgba(255, 196, 34, 0.45);
+  }
+
+  /* PC / iPad 橫向 / iPad Air 2026 三欄沉浸模式 */
+  body.layout-wide .app-shell {
+    padding: max(8px, var(--safe-top)) max(12px, var(--safe-right)) max(8px, var(--safe-bottom)) max(12px, var(--safe-left));
+  }
+  body.layout-wide .side-panel {
+    display: flex;
+    flex: 0 0 228px;
+    width: 228px;
+  }
+  body.layout-wide .stage-wrap {
+    flex: 1 1 auto;
+    max-width: min(700px, calc(100dvh * 0.72));
+    min-width: 400px;
+    border-radius: 18px;
+    border: 2.5px solid var(--line);
+  }
+  body.dev-ipad-air-2026.layout-wide .side-panel.left-panel {
+    flex: 0 0 210px;
+    width: 210px;
+  }
+  body.dev-ipad-air-2026.layout-wide .side-panel.right-panel {
+    flex: 0 0 232px;
+    width: 232px;
+    justify-content: flex-end;
+  }
+
+  /* ================= 頂部 HUD ================= */
+  .hud-top {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    z-index: 20;
+    padding: 8px 8px 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(6,18,10,0.82) 0%, rgba(6,18,10,0.35) 75%, rgba(6,18,10,0) 100%);
+  }
+  .hud-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .hud-pill {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(11, 29, 17, 0.86);
+    border: 1.5px solid rgba(154, 224, 152, 0.36);
+    border-radius: 99px;
+    padding: 3px 9px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .hud-pill b { color: var(--accent); font-variant-numeric: tabular-nums; }
+  .hud-btns {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+    pointer-events: auto;
+  }
+  .hbtn {
+    border: 1.5px solid rgba(255,255,255,0.28);
+    background: rgba(15, 38, 22, 0.9);
+    color: #fff;
+    border-radius: 9px;
+    padding: 4px 8px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    min-height: 30px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .hbtn:active { transform: scale(0.95); }
+  .hbtn.accent { border-color: var(--accent); color: var(--accent); }
+  .hbtn.purple { border-color: var(--purple); color: #e2b8ff; }
+  .hbtn.active { background: var(--accent); color: #362000; border-color: var(--accent); }
+
+  .stage-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 4px;
+  }
+  .stage-tag {
+    font-size: 11.5px;
+    font-weight: 900;
+    color: #fff3b0;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+    white-space: nowrap;
+  }
+  .prog-track {
+    flex: 1;
+    height: 10px;
+    background: rgba(0,0,0,0.55);
+    border: 1.5px solid rgba(255,255,255,0.28);
+    border-radius: 99px;
+    overflow: hidden;
+    position: relative;
+  }
+  .prog-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #52e060, #ffd43b);
+    transition: width 0.15s linear;
+  }
+  .boss-bar-wrap {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    background: rgba(65, 8, 20, 0.86);
+    border: 1.5px solid #ff5c77;
+    border-radius: 10px;
+    padding: 4px 8px;
+  }
+  .boss-bar-wrap.show { display: flex; }
+  .boss-bar-track {
+    flex: 1;
+    height: 11px;
+    background: rgba(0,0,0,0.6);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .boss-bar-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #ff2a55, #ff9e00);
+    transition: width 0.08s linear;
+  }
+
+  /* 浮動提示條 */
+  .toast-bar {
+    position: absolute;
+    top: 96px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 25;
+    padding: 5px 14px;
+    border-radius: 99px;
+    background: rgba(12, 28, 16, 0.88);
+    border: 1.5px solid var(--accent);
+    color: #ffe885;
+    font-size: 12.5px;
+    font-weight: 900;
+    white-space: nowrap;
+    max-width: 92%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .toast-bar.show { opacity: 1; }
+
+  /* ================= 畫面內五大特技觸控鈕（手機 / iPad / PC 雙重觸控） ================= */
+  .canvas-skills {
+    position: absolute;
+    right: 8px;
+    bottom: 54px;
+    z-index: 26;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    pointer-events: none;
+  }
+  .canvas-skills.hide-on-wide { display: none; }
+  .sk-btn {
+    pointer-events: auto;
+    position: relative;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: 2.5px solid rgba(255, 224, 102, 0.9);
+    background: radial-gradient(circle at 32% 28%, rgba(44, 92, 54, 0.88), rgba(13, 30, 18, 0.92));
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    touch-action: manipulation;
+    transition: transform 0.08s, box-shadow 0.15s;
+  }
+  body.dev-ipad .sk-btn,
+  body.dev-ipad-clean .sk-btn {
+    width: 72px;
+    height: 72px;
+  }
+  body.layout-wide .sk-btn {
+    width: 62px;
+    height: 62px;
+    background: radial-gradient(circle at 32% 28%, rgba(40, 82, 50, 0.72), rgba(12, 26, 16, 0.76));
+    backdrop-filter: blur(4px);
+  }
+  .sk-btn:active, .sk-btn.key-pulse {
+    transform: scale(0.9);
+    box-shadow: 0 0 0 4px var(--accent), 0 0 20px var(--accent);
+  }
+  .sk-btn.on-cd {
+    filter: grayscale(0.65) brightness(0.76);
+    border-color: rgba(170, 190, 175, 0.5);
+  }
+  .sk-btn.no-ammo {
+    opacity: 0.62;
+    border-color: rgba(180, 140, 90, 0.6);
+  }
+  .sk-ico { font-size: 22px; line-height: 1; z-index: 2; }
+  .sk-nm { font-size: 9.5px; font-weight: 900; line-height: 1.1; margin-top: 2px; z-index: 2; text-shadow: 0 1px 2px #000; }
+  .sk-cd-txt { font-size: 10px; font-weight: 900; color: #ffe066; z-index: 2; line-height: 1; margin-top: 1px; }
+  .sk-key {
+    position: absolute; top: 2px; left: 5px;
+    font-size: 9.5px; font-weight: 900; color: #ffe066;
+    background: rgba(0,0,0,0.65); border-radius: 4px; padding: 0 3px; z-index: 3;
+  }
+  .sk-ammo {
+    position: absolute; top: 2px; right: 4px;
+    font-size: 9.5px; font-weight: 900; color: #ffd8a8;
+    background: rgba(88,42,10,0.85); border-radius: 99px; padding: 0 4px; z-index: 3;
+  }
+  .sk-cd-mask {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 0%;
+    background: rgba(4, 12, 7, 0.72);
+    z-index: 1; pointer-events: none;
+  }
+
+  /* 右側欄大型特技卡片鈕（寬螢幕／iPad 橫向） */
+  .side-skill-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .side-sk-btn {
+    position: relative;
+    width: 100%;
+    min-height: 62px;
+    border-radius: 13px;
+    border: 2px solid rgba(255, 210, 80, 0.7);
+    background: linear-gradient(135deg, #1b4328 0%, #102818 100%);
+    color: #fff;
+    padding: 7px 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    text-align: left;
+    overflow: hidden;
+    touch-action: manipulation;
+    transition: transform 0.08s, box-shadow 0.15s;
+  }
+  body.dev-ipad-air-2026 .side-sk-btn { min-height: 70px; }
+  .side-sk-btn:active, .side-sk-btn.key-pulse {
+    transform: scale(0.96);
+    box-shadow: 0 0 0 3px var(--accent), 0 0 16px rgba(255,196,34,0.65);
+  }
+  .side-sk-btn.on-cd { filter: grayscale(0.65) brightness(0.75); border-color: rgba(150,175,155,0.4); }
+  .side-sk-btn.no-ammo { opacity: 0.62; }
+  .side-sk-btn .ss-ico { font-size: 26px; z-index: 2; flex: none; }
+  .side-sk-btn .ss-meta { flex: 1; min-width: 0; z-index: 2; }
+  .side-sk-btn .ss-title { font-size: 13px; font-weight: 900; display: flex; align-items: center; justify-content: space-between; }
+  .side-sk-btn .ss-sub { font-size: 11px; color: var(--ink-soft); margin-top: 2px; }
+  .side-sk-btn .ss-cd { font-size: 12px; font-weight: 900; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .side-sk-btn .sk-cd-mask { height: 0%; }
+
+  /* 底部滑動操作提示 */
+  .bottom-guide {
+    position: absolute;
+    left: 50%;
+    bottom: 8px;
+    transform: translateX(-50%);
+    z-index: 15;
+    padding: 4px 14px;
+    border-radius: 99px;
+    background: rgba(8, 20, 12, 0.72);
+    border: 1px solid rgba(255, 224, 102, 0.42);
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #eaf9e8;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  /* ================= 開局 / 過關 / 失敗 遮罩 ================= */
+  .modal-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(6, 18, 10, 0.82);
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay[hidden] { display: none !important; }
+  .modal-card {
+    width: min(440px, 94%);
+    max-height: 90%;
+    overflow-y: auto;
+    background: linear-gradient(180deg, #173722 0%, #0e2215 100%);
+    border: 2.5px solid var(--accent);
+    border-radius: 20px;
+    padding: 18px 18px 20px;
+    text-align: center;
+    box-shadow: 0 18px 46px rgba(0,0,0,0.65);
+  }
+  .modal-card h1, .modal-card h2 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    color: #ffe066;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+  }
+  .modal-card p {
+    margin: 6px 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: #dff5df;
+  }
+  .badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin: 10px 0 12px;
+  }
+  .chip {
+    background: rgba(255,255,255,0.09);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 99px;
+    padding: 3px 10px;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #c8f5cb;
+  }
+  .big-btn {
+    border: none;
+    border-radius: 99px;
+    padding: 12px 28px;
+    font-size: 17px;
+    font-weight: 900;
+    cursor: pointer;
+    color: #362000;
+    background: linear-gradient(180deg, #ffd84a 0%, #f59f00 100%);
+    box-shadow: 0 4px 0 #a36600, 0 8px 18px rgba(0,0,0,0.4);
+    min-height: 46px;
+  }
+  .big-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #a36600; }
+  .big-btn.secondary {
+    background: linear-gradient(180deg, #2b593a 0%, #1b3d26 100%);
+    color: #eef9ed;
+    border: 1.5px solid var(--line);
+    box-shadow: 0 4px 0 #0f2416;
+    font-size: 14.5px;
+    padding: 10px 18px;
+  }
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    justify-content: center;
+    margin-top: 14px;
+  }
+
+  /* ================= 後台管理介面 (z-index: 300) ================= */
+  .admin-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: max(10px, var(--safe-top)) max(10px, var(--safe-right)) max(10px, var(--safe-bottom)) max(10px, var(--safe-left));
+    background: rgba(5, 14, 9, 0.86);
+    backdrop-filter: blur(5px);
+  }
+  .admin-overlay[hidden] { display: none !important; }
+  .admin-box {
+    width: min(940px, 98vw);
+    max-height: 92dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--panel-solid);
+    border: 2.5px solid var(--purple);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 20px 52px rgba(0,0,0,0.72);
+  }
+  .admin-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 11px 15px;
+    background: #173321;
+    border-bottom: 1.5px solid var(--line);
+  }
+  .admin-head h2 { margin: 0; font-size: 18px; color: #f0d6ff; }
+  .admin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 14px;
+    background: #102518;
+    border-bottom: 1px solid var(--line);
+  }
+  .abtn {
+    border: 1.5px solid var(--line);
+    background: #1a3b26;
+    color: var(--ink);
+    border-radius: 9px;
+    padding: 6px 11px;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    min-height: 34px;
+  }
+  .abtn.primary { background: var(--green-d); border-color: var(--green); color: #fff; }
+  .abtn.danger { border-color: var(--danger); color: #ff9ca5; }
+  .admin-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 9px 14px 0;
+    background: #102518;
+    flex-wrap: wrap;
+  }
+  .atab {
+    border: 1.5px solid var(--line);
+    border-bottom: none;
+    background: #163320;
+    color: var(--ink-soft);
+    border-radius: 11px 11px 0 0;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .atab.active {
+    background: var(--purple);
+    border-color: var(--purple);
+    color: #fff;
+  }
+  .admin-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 13px 15px 18px;
+    border-top: 2px solid var(--purple);
+  }
+  .admin-pane[hidden] { display: none !important; }
+  .sec-box {
+    background: rgba(8, 22, 13, 0.72);
+    border: 1.5px solid rgba(132, 214, 134, 0.28);
+    border-radius: 13px;
+    padding: 11px 13px;
+    margin-bottom: 11px;
+  }
+  .sec-box h3 {
+    margin: 0 0 8px;
+    font-size: 14.5px;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .sec-note {
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin: 0 0 8px;
+    line-height: 1.5;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 9px;
+  }
+  .fitem {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .fitem label {
+    font-size: 12.5px;
+    font-weight: 800;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .fitem .ctrl-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .fitem input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+  .fitem input[type="number"], .fitem select {
+    width: 82px;
+    background: #0b1e12;
+    color: #fff;
+    border: 1.5px solid var(--line);
+    border-radius: 7px;
+    padding: 4px 6px;
+    font-size: 13px;
+    font-weight: 800;
+    text-align: center;
+  }
+  .fitem select { width: auto; flex: 1; text-align: left; }
+  .preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .pbtn {
+    border: 1px solid var(--line);
+    background: #173822;
+    color: #d9f7db;
+    border-radius: 7px;
+    padding: 3px 9px;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .pbtn:hover { border-color: var(--accent); color: var(--accent); }
+  .admin-msg {
+    padding: 6px 14px;
+    background: rgba(67, 198, 83, 0.2);
+    color: #b2f7bb;
+    font-size: 12.5px;
+    font-weight: 800;
+    border-bottom: 1px solid var(--line);
+  }
+  .admin-msg[hidden] { display: none !important; }
+  .unit-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 7px;
+  }
+  .unit-row {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 9px;
+    padding: 7px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .unit-row b { font-size: 12.5px; color: #fff; }
+  .unit-inputs {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .unit-inputs span { font-size: 11px; color: var(--ink-soft); }
+  .unit-inputs input {
+    width: 66px;
+    background: #0b1e12;
+    color: #ffe066;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 3px 5px;
+    font-size: 12px;
+    font-weight: 800;
+    text-align: center;
+  }
+
+  /* 矮橫螢幕微縮 */
+  @media (orientation: landscape) and (max-height: 520px) {
+    .hud-top { padding: 4px 6px 2px; gap: 3px; }
+    .hbtn { min-height: 26px; padding: 2px 6px; font-size: 11px; }
+    .sk-btn { width: 48px; height: 48px; }
+    .sk-ico { font-size: 17px; }
+    .sk-nm { display: none; }
+    .canvas-skills { bottom: 30px; gap: 5px; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell" id="appShell">
+  <!-- 左側戰情面板（寬螢幕 PC / iPad 橫向顯示） -->
+  <aside class="side-panel left-panel" aria-label="戰情與三體軍團編制">
+    <h3 class="panel-title"><span>🌻 三體軍團戰情</span><span id="leftStageTag">1-1</span></h3>
+    <div class="info-card">
+      <div>📺 偵測裝置：<b id="leftDeviceName" style="color:var(--accent)">偵測中</b></div>
+      <div>🎯 關卡目標：擊敗 5 大魔王</div>
+      <div>⚠️ 底線死守：殭屍觸底即失敗</div>
+      <div>👑 乘法上限：<b>最高 ×2 MAX</b></div>
+      <div>🌱 軍團上限：<b id="leftMaxCap">999</b> 株</div>
+    </div>
+    <h3 class="panel-title"><span>🧬 三體兵種編制</span><span id="leftTotalPlants">0</span></h3>
+    <div class="squad-list" id="leftSquadList"></div>
+    <div class="info-card" style="margin-top:auto;">
+      <b style="color:var(--accent)">⌨️ PC 快捷操作</b><br/>
+      ◀ ▶ 或 A / D：左右滑動<br/>
+      數字鍵 1～5：施放五大特技<br/>
+      Space 空白鍵：暫停／繼續
+    </div>
+  </aside>
+
+  <!-- 中央主戰場 -->
+  <main class="stage-wrap" id="stageWrap">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- 頂部 HUD -->
+    <div class="hud-top">
+      <div class="hud-row">
+        <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+          <span class="hud-pill">🌱 軍團 <b id="hudPlants">6</b>/<span id="hudCap">999</span></span>
+          <span class="hud-pill">☀️ <b id="hudSun">100</b></span>
+          <span class="hud-pill">🪙 <b id="hudGold">0</b></span>
+          <span class="hud-pill" id="deviceBadge">🖥️ 偵測中</span>
+        </div>
+        <div class="hud-btns">
+          <button class="hbtn accent" id="modeSwitchBtn" type="button" title="切換裝置顯示模式">🎮 模式</button>
+          <button class="hbtn" id="speedBtn" type="button" title="切換遊戲速度">⏩ 1×</button>
+          <button class="hbtn" id="pauseBtn" type="button" title="暫停／繼續">⏸</button>
+          <button class="hbtn" id="soundBtn" type="button" title="開關音效">🔊</button>
+          <button class="hbtn" id="fsBtn" type="button" title="全螢幕／純淨滿版">⛶</button>
+          <button class="hbtn purple" id="adminBtn" type="button">⚙️ 後台</button>
+        </div>
+      </div>
+
+      <div class="stage-bar-wrap">
+        <span class="stage-tag" id="stageLabel">關卡 1-1：舞王殭屍王</span>
+        <div class="prog-track"><div class="prog-fill" id="stageProgFill"></div></div>
+        <span class="stage-tag" id="stagePct">0%</span>
+      </div>
+
+      <div class="boss-bar-wrap" id="bossBarWrap">
+        <span style="font-size:11.5px;font-weight:900;color:#ffd0d8;white-space:nowrap;" id="bossBarName">👑 魔王</span>
+        <div class="boss-bar-track"><div class="boss-bar-fill" id="bossBarFill"></div></div>
+        <span style="font-size:11.5px;font-weight:900;color:#ffe066;font-variant-numeric:tabular-nums;" id="bossBarHp">0</span>
+      </div>
+    </div>
+
+    <div class="toast-bar" id="toastBar"></div>
+
+    <!-- 畫面內五大特技觸控鈕（手機 / iPad / PC 皆可觸控） -->
+    <div class="canvas-skills" id="canvasSkills" aria-label="五大特技觸控按鈕">
+      <button class="sk-btn" id="cSk0" data-skill="0" type="button">
+        <span class="sk-key">1</span>
+        <span class="sk-ico">🍒</span>
+        <span class="sk-nm">櫻桃核爆</span>
+        <span class="sk-cd-txt" id="cSkCd0">14s</span>
+        <span class="sk-cd-mask" id="cSkMask0"></span>
+      </button>
+      <button class="sk-btn" id="cSk1" data-skill="1" type="button">
+        <span class="sk-key">2</span>
+        <span class="sk-ico">🌻</span>
+        <span class="sk-nm">向日暴走</span>
+        <span class="sk-cd-txt" id="cSkCd1">18s</span>
+        <span class="sk-cd-mask" id="cSkMask1"></span>
+      </button>
+      <button class="sk-btn" id="cSk2" data-skill="2" type="button">
+        <span class="sk-key">3</span>
+        <span class="sk-ico">🌽</span>
+        <span class="sk-nm">玉米加農</span>
+        <span class="sk-cd-txt" id="cSkCd2">22s</span>
+        <span class="sk-cd-mask" id="cSkMask2"></span>
+      </button>
+      <button class="sk-btn" id="cSk3" data-skill="3" type="button">
+        <span class="sk-key">4</span>
+        <span class="sk-ico">❄️</span>
+        <span class="sk-nm">極寒冰凍</span>
+        <span class="sk-cd-txt" id="cSkCd3">16s</span>
+        <span class="sk-cd-mask" id="cSkMask3"></span>
+      </button>
+      <button class="sk-btn" id="cSk4" data-skill="4" type="button">
+        <span class="sk-key">5</span>
+        <span class="sk-ammo" id="cSkAmmo4">🌰2</span>
+        <span class="sk-ico">🎳</span>
+        <span class="sk-nm">堅果保齡</span>
+        <span class="sk-cd-txt" id="cSkCd4">12s</span>
+        <span class="sk-cd-mask" id="cSkMask4"></span>
+      </button>
+    </div>
+
+    <div class="bottom-guide" id="bottomGuide">◀ 左右滑動移動・能量滿即隨機獲得三體植物 ▶</div>
+
+    <!-- 開局彈窗 -->
+    <div class="modal-overlay" id="startModal">
+      <div class="modal-card">
+        <h1>🌻 植物大戰殭屍<br/>最後的戰爭・三體融合版 v6.1</h1>
+        <p>左右滑動公路指揮三體植物軍團推進，移動時持續充能並隨機召喚 8 種三體融合植物！射擊翻轉紅門與除法門，擊潰 1.5× 巨人與 2× 關卡魔王！</p>
+        <div class="badge-row">
+          <span class="chip">👑 乘法上限 ×2 MAX</span>
+          <span class="chip">❄️ 極寒冰凍停敵</span>
+          <span class="chip">🎳 堅果保齡球</span>
+          <span class="chip">⚠️ 殭屍觸底即敗</span>
+          <span class="chip">📱/📟/💻 智慧偵測</span>
+        </div>
+        <div class="btn-group">
+          <button class="big-btn" id="startPlayBtn" type="button">🚀 開始出擊！</button>
+          <button class="big-btn secondary" id="startAdminBtn" type="button">⚙️ 後台管理</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 結算彈窗（過關 / 失敗） -->
+    <div class="modal-overlay" id="endModal" hidden>
+      <div class="modal-card">
+        <h2 id="endTitle">🎉 關卡突破！</h2>
+        <p id="endDesc"></p>
+        <div class="badge-row" id="endStats"></div>
+        <div class="btn-group">
+          <button class="big-btn" id="endPrimaryBtn" type="button">▶ 挑戰下一關</button>
+          <button class="big-btn secondary" id="endRetryBtn" type="button">↻ 重玩本關</button>
+          <button class="big-btn secondary" id="endAdminBtn" type="button">⚙️ 後台管理</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 右側特技與控制面板（寬螢幕 PC / iPad 橫向顯示） -->
+  <aside class="side-panel right-panel" aria-label="五大特技觸控面板">
+    <h3 class="panel-title"><span>⚡ 五大三體特技</span><span style="font-size:11px;color:var(--ink-soft)">觸控 / 1~5</span></h3>
+    <div class="side-skill-list">
+      <button class="side-sk-btn" id="sSk0" data-skill="0" type="button">
+        <span class="ss-ico">🍒</span>
+        <span class="ss-meta">
+          <span class="ss-title"><span>[1] 三體櫻桃炸彈</span><span class="ss-cd" id="sSkCd0">CD 14s</span></span>
+          <span class="ss-sub">全場半透明核爆＋地殼裂縫震動</span>
+        </span>
+        <span class="sk-cd-mask" id="sSkMask0"></span>
+      </button>
+      <button class="side-sk-btn" id="sSk1" data-skill="1" type="button">
+        <span class="ss-ico">🌻</span>
+        <span class="ss-meta">
+          <span class="ss-title"><span>[2] 向日葵暴走</span><span class="ss-cd" id="sSkCd1">CD 18s</span></span>
+          <span class="ss-sub">金陽聖光＋射速×2.2＋增援三體</span>
+        </span>
+        <span class="sk-cd-mask" id="sSkMask1"></span>
+      </button>
+      <button class="side-sk-btn" id="sSk2" data-skill="2" type="button">
+        <span class="ss-ico">🌽</span>
+        <span class="ss-meta">
+          <span class="ss-title"><span>[3] 三體加農炮</span><span class="ss-cd" id="sSkCd2">CD 22s</span></span>
+          <span class="ss-sub">5連發追尾玉米核彈重創魔王</span>
+        </span>
+        <span class="sk-cd-mask" id="sSkMask2"></span>
+      </button>
+      <button class="side-sk-btn" id="sSk3" data-skill="3" type="button">
+        <span class="ss-ico">❄️</span>
+        <span class="ss-meta">
+          <span class="ss-title"><span>[4] 極寒冰凍</span><span class="ss-cd" id="sSkCd3">CD 16s</span></span>
+          <span class="ss-sub" id="sSkSub3">全體殭屍停止前進 3 秒</span>
+        </span>
+        <span class="sk-cd-mask" id="sSkMask3"></span>
+      </button>
+      <button class="side-sk-btn" id="sSk4" data-skill="4" type="button">
+        <span class="ss-ico">🎳</span>
+        <span class="ss-meta">
+          <span class="ss-title"><span>[5] 堅果保齡球</span><span class="ss-cd" id="sSkCd4">🌰2 | 12s</span></span>
+          <span class="ss-sub">滾出全部堅果斜向彈射（0顆無效）</span>
+        </span>
+        <span class="sk-cd-mask" id="sSkMask4"></span>
+      </button>
+    </div>
+    <div class="info-card" style="display:flex;flex-direction:column;gap:6px;">
+      <button class="abtn" id="toggleCanvasSkillBtn" type="button">👁️ 隱藏／顯示畫布特技鈕</button>
+      <button class="abtn purple" id="sideAdminBtn" type="button" style="border-color:var(--purple);color:#e2b8ff;">⚙️ 開啟後台數值管理</button>
+    </div>
+  </aside>
+</div>
+
+<!-- 後台管理介面 Modal -->
+<div class="admin-overlay" id="adminOverlay" hidden role="dialog" aria-modal="true" aria-label="遊戲數值後台管理">
+  <div class="admin-box">
+    <div class="admin-head">
+      <h2>⚙️ 遊戲數值後台管理介面（v6.1）</h2>
+      <button class="abtn" id="adminCloseBtn" type="button">✕ 關閉</button>
+    </div>
+    <div class="admin-actions">
+      <button class="abtn primary" id="adminSaveBtn" type="button">💾 套用並儲存</button>
+      <button class="abtn" id="adminExportBtn" type="button">📤 匯出 .json</button>
+      <button class="abtn" id="adminImportBtn" type="button">📥 匯入 .json</button>
+      <button class="abtn danger" id="adminResetBtn" type="button" style="margin-left:auto;">🔄 還原預設</button>
+      <input type="file" id="adminImportFile" accept=".json,application/json" hidden />
+    </div>
+    <div class="admin-msg" id="adminMsg" hidden></div>
+    <div class="admin-tabs" id="adminTabs">
+      <button class="atab active" data-tab="plants" type="button">🌱 植物與特技設定</button>
+      <button class="atab" data-tab="gates" type="button">🚪 指示牌規則</button>
+      <button class="atab" data-tab="zombies" type="button">🧟 殭屍＆王血量</button>
+    </div>
+    <div class="admin-body">
+      <!-- 分頁 1：植物與特技 -->
+      <div class="admin-pane" id="panePlants">
+        <div class="sec-box">
+          <h3><span>⚡ 五大特技冷卻 (CD) 與極寒冰凍時間</span></h3>
+          <p class="sec-note">可自由調整五大特技冷卻秒數（1～120 秒）及特技 4「極寒冰凍」凍結敵人停止前進的秒數（預設 3 秒）。</p>
+          <div class="form-grid">
+            <div class="fitem">
+              <label><span>❄️ 極寒冰凍持續秒數</span><span style="color:var(--ice)">預設 3s</span></label>
+              <div class="ctrl-row">
+                <input type="range" id="cfgFreezeSecR" min="0.5" max="30" step="0.5" />
+                <input type="number" id="cfgFreezeSec" min="0.5" max="30" step="0.5" />
+              </div>
+            </div>
+            <div class="fitem">
+              <label><span>🍒 [1] 櫻桃炸彈 CD (秒)</span></label>
+              <div class="ctrl-row">
+                <input type="range" id="cfgCd0R" min="1" max="120" step="1" />
+                <input type="number" id="cfgCd0" min="1" max="120" step="1" />
+              </div>
+            </div>
+            <div class="fitem">
+              <label><span>🌻 [2] 向日葵暴走 CD (秒)</span></label>
+              <div class="ctrl-row">
+                <input type="range" id="cfgCd1R" min="1" max="120" step="1" />
+                <input type="number" id="cfgCd1" min="1" max="120" step="1" />
+              </div>
+            </div>
+            <div class="fitem">
+              <label><span>🌽 [3] 玉米加農炮 CD (秒)</span></label>
+              <div class="ctrl-row">
+                <input type="range" id="cfgCd2R" min="1" max="120" step="1" />
+                <input type="number" id="cfgCd2" min="1" max="120" step="1" />
+              </div>
+            </div>
+            <div class="fitem">
+              <label><span>❄️ [4] 極寒冰凍 CD (秒)</span></label>
+              <div class="ctrl-row">
+                <input type="range" id="cfgCd3R" min="1" max="120" step="1" />
+                <input type="number" id="cfgCd3" min="1" max="120" step="1" />
+              </div>
+            </div>
+            <div class="fitem">
+              <label><span>🎳 [5] 堅果保齡球 CD (秒)</span></label>
+              <div class="ctrl-row">
+                <input type="range" id="cfgCd4R" min="1" max="120" step="1" />
+                <input type="number" id="cfgCd4" min="1" max="120" step="1" />
+              </div>
+            </div>
+          </div>
+          <div class="preset-row">
+            <button class="pbtn" id="cdPreFast" type="button">⚡ 極速連發 (3/4/5/4/3s)</button>
+            <button class="pbtn" id="cdPreNorm" type="button">⭐ 原廠預設 (14/18/22/16/12s)</button>
+            <button class="pbtn" id="cdPreHard" type="button">🔥 高難冷卻 (25/30/35/28/20s)</button>
+          </div>
+        </div>
+
+        <div class="sec-box">
+          <h3><span>🌱 軍團全局設定（上限／初始／射速／攻擊）</span></h3>
+          <div class="form-grid">
+            <div class="fitem">
+              <label><span>🌱 植物最大上限數量</span><span style="color:var(--accent)">預設 999</span></label>
+              <div class="ctrl-row">
+                <input type="range" id="cfgMaxPlantsR" min="10" max="9999" step="10" />
+                <input type="number" id="cfgMaxPlants" min="10" max="9999" step="1" />
+              </div>
+            </div>
+            <div class="fitem">
+              <label><span>🚀 初始植物數量</span><span>1～100</span></label>
+              <div class="ctrl-row">
+                <input type="range" id="cfgInitPlantsR" min="1" max="100" step="1" />
+                <input type="number" id="cfgInitPlants" min="1" max="100" step="1" />
+              </div>
+            </div>
+            <div class="fitem">
+              <label><span>⚡ 全局射速倍率 (%)</span><span>30%～500%</span></label>
+              <div class="ctrl-row">
+                <input type="range" id="cfgPlantSpdR" min="30" max="500" step="5" />
+                <input type="number" id="cfgPlantSpd" min="30" max="500" step="5" />
+              </div>
+            </div>
+            <div class="fitem">
+              <label><span>⚔️ 全局攻擊力倍率 (%)</span><span>30%～500%</span></label>
+              <div class="ctrl-row">
+                <input type="range" id="cfgPlantAtkR" min="30" max="500" step="5" />
+                <input type="number" id="cfgPlantAtk" min="30" max="500" step="5" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec-box">
+          <h3><span>🧬 8 種三體植物個別數值微調</span></h3>
+          <div class="unit-grid" id="adminPlantUnitGrid"></div>
+        </div>
+      </div>
+
+      <!-- 分頁 2：指示牌規則 -->
+      <div class="admin-pane" id="paneGates" hidden>
+        <div class="sec-box">
+          <h3><span>🚪 可射擊增加 vs 固定鎖定指示牌機率（合計 100%）</span></h3>
+          <p class="sec-note">
+            <b>固定鎖定指示牌（🔒）</b>無法被子彈改變數值，且每排必定配對為「一正一負」、「一乘一除」或「兩個都負」。<br/>
+            <b style="color:var(--accent)">👑 乘法上限規則：所有乘法指示牌最高僅到 ×2 MAX，無法繼續升級超過 ×2！</b>
+          </p>
+          <div class="form-grid">
+            <div class="fitem">
+              <label><span>🔫 可射擊升級機率 (%)</span></label>
+              <div class="ctrl-row">
+                <input type="range" id="cfgShootGatePctR" min="0" max="100" step="5" />
+                <input type="number" id="cfgShootGatePct" min="0" max="100" step="1" />
+              </div>
+            </div>
+            <div class="fitem">
+              <label><span>🔒 固定鎖定機率 (%)</span></label>
+              <div class="ctrl-row">
+                <input type="range" id="cfgFixedGatePctR" min="0" max="100" step="5" />
+                <input type="number" id="cfgFixedGatePct" min="0" max="100" step="1" />
+              </div>
+            </div>
+          </div>
+          <div class="preset-row">
+            <button class="pbtn gate-ratio-pre" data-v="100" type="button">100% / 0%</button>
+            <button class="pbtn gate-ratio-pre" data-v="80" type="button">80% / 20%</button>
+            <button class="pbtn gate-ratio-pre" data-v="65" type="button">65% / 35% (預設)</button>
+            <button class="pbtn gate-ratio-pre" data-v="50" type="button">50% / 50%</button>
+            <button class="pbtn gate-ratio-pre" data-v="0" type="button">0% / 100% (全鎖定)</button>
+          </div>
+        </div>
+
+        <div class="sec-box">
+          <h3><span>➗ 四則符號出現比重設定</span><span id="gateWeightSummary" style="font-size:11.5px;color:#b2f7bb"></span></h3>
+          <div class="form-grid">
+            <div class="fitem">
+              <label><span>🔴 減號 (－) 比重</span></label>
+              <div class="ctrl-row">
+                <input type="range" id="cfgWSubR" min="0" max="100" step="1" />
+                <input type="number" id="cfgWSub" min="0" max="100" step="1" />
+              </div>
+            </div>
+            <div class="fitem">
+              <label><span>🟣 除號 (÷) 比重</span></label>
+              <div class="ctrl-row">
+                <input type="range" id="cfgWDivR" min="0" max="100" step="1" />
+                <input type="number" id="cfgWDiv" min="0" max="100" step="1" />
+              </div>
+            </div>
+            <div class="fitem">
+              <label><span>🟢 加號 (＋) 比重</span></label>
+              <div class="ctrl-row">
+                <input type="range" id="cfgWAddR" min="0" max="100" step="1" />
+                <input type="number" id="cfgWAdd" min="0" max="100" step="1" />
+              </div>
+            </div>
+            <div class="fitem">
+              <label><span>🔵 乘號 (×2) 比重</span></label>
+              <div class="ctrl-row">
+                <input type="range" id="cfgWMulR" min="0" max="100" step="1" />
+                <input type="number" id="cfgWMul" min="0" max="100" step="1" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec-box">
+          <h3><span>↔️ 動態寬度變化＆升級傷害門檻</span></h3>
+          <div class="form-grid">
+            <div class="fitem">
+              <label>
+                <span>↔️ 指示牌寬度動態改變（一邊長一邊短）</span>
+                <input type="checkbox" id="cfgDynWidth" style="width:20px;height:20px;accent-color:var(--accent);" />
+              </label>
+              <div class="ctrl-row">
+                <span style="font-size:12px;color:var(--ink-soft)">變化速度：</span>
+                <select id="cfgDynSpeed">
+                  <option value="slow">慢速平滑</option>
+                  <option value="medium">中速隨機（預設）</option>
+                  <option value="fast">快速跳動</option>
+                </select>
+              </div>
+            </div>
+            <div class="fitem">
+              <label><span>➕➖ 加減門升級所需傷害</span><span>每 +1 門檻</span></label>
+              <div class="ctrl-row">
+                <input type="range" id="cfgAddDmgR" min="10" max="1000" step="10" />
+                <input type="number" id="cfgAddDmg" min="10" max="5000" step="10" />
+              </div>
+            </div>
+            <div class="fitem">
+              <label><span>✖️➗ 乘除門升級所需傷害</span><span>最高 ×2</span></label>
+              <div class="ctrl-row">
+                <input type="range" id="cfgMulDmgR" min="30" max="2000" step="10" />
+                <input type="number" id="cfgMulDmg" min="30" max="10000" step="10" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 分頁 3：殭屍與魔王血量 -->
+      <div class="admin-pane" id="paneZombies" hidden>
+        <div class="sec-box">
+          <h3><span>🧟 全局血量倍率（一般殭屍／魔王／魔門）</span></h3>
+          <div class="form-grid">
+            <div class="fitem">
+              <label><span>🧟 一般殭屍血量倍率 (%)</span></label>
+              <div class="ctrl-row">
+                <input type="range" id="cfgZHpMultR" min="20" max="500" step="10" />
+                <input type="number" id="cfgZHpMult" min="20" max="1000" step="10" />
+              </div>
+            </div>
+            <div class="fitem">
+              <label><span>👑 關卡魔王血量倍率 (%)</span></label>
+              <div class="ctrl-row">
+                <input type="range" id="cfgBossHpMultR" min="20" max="500" step="10" />
+                <input type="number" id="cfgBossHpMult" min="20" max="1000" step="10" />
+              </div>
+            </div>
+            <div class="fitem">
+              <label><span>👹 巨型魔門血量倍率 (%)</span></label>
+              <div class="ctrl-row">
+                <input type="range" id="cfgDemonHpMultR" min="20" max="500" step="10" />
+                <input type="number" id="cfgDemonHpMult" min="20" max="1000" step="10" />
+              </div>
+            </div>
+          </div>
+          <div class="preset-row">
+            <button class="pbtn zhp-pre" data-v="50" type="button">50% (爽刷)</button>
+            <button class="pbtn zhp-pre" data-v="100" type="button">100% (標準)</button>
+            <button class="pbtn zhp-pre" data-v="150" type="button">150% (進階)</button>
+            <button class="pbtn zhp-pre" data-v="250" type="button">250% (硬核)</button>
+            <button class="pbtn zhp-pre" data-v="500" type="button">500% (地獄)</button>
+          </div>
+        </div>
+
+        <div class="sec-box">
+          <h3><span>🧟 8 種殭屍個別基礎血量</span></h3>
+          <div class="unit-grid" id="adminZombieUnitGrid"></div>
+        </div>
+
+        <div class="sec-box">
+          <h3><span>👑 5 大關卡魔王個別基礎血量（2.0× 巨無霸體型）</span></h3>
+          <div class="unit-grid" id="adminBossUnitGrid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ==================== 1. 工具與常數定義 ==================== */
+function byId(id){ return document.getElementById(id); }
+function clamp(v, lo, hi){ return v < lo ? lo : (v > hi ? hi : v); }
+function rand(a, b){ return a + Math.random() * (b - a); }
+function randInt(a, b){ return Math.floor(rand(a, b + 1)); }
+
+const STORAGE_KEY = 'pvz_lastwar_triple_cfg_v61';
+// 乘除法階梯：嚴格鎖定最高 ×2 MAX
+const MUL_LADDER = [
+  { op:'div', val:5 },
+  { op:'div', val:4 },
+  { op:'div', val:3 },
+  { op:'div', val:2 },
+  { op:'mul', val:2 }
+];
+
+const PLANT_DEFS = [
+  { id:'tri_pea',    name:'三頭豌豆射手', color:'#57cc36', accent:'#a6f56c', atk:18, rate:2.1, pea:'pea',    splash:0,  homing:false, slow:0 },
+  { id:'tri_ice',    name:'三頭寒冰射手', color:'#48bfe3', accent:'#caf0f8', atk:17, rate:1.9, pea:'ice',    splash:0,  homing:false, slow:0.45 },
+  { id:'tri_fire',   name:'烈焰機槍三體', color:'#f77f00', accent:'#ffe066', atk:25, rate:2.6, pea:'fire',   splash:38, homing:false, slow:0 },
+  { id:'tri_nut',    name:'三體高堅果',   color:'#c98a4b', accent:'#f4d3a1', atk:10, rate:0.9, pea:'nut',    splash:0,  homing:false, slow:0, isNut:true },
+  { id:'tri_sun',    name:'三體太陽神',   color:'#ffbe0b', accent:'#fff3b0', atk:14, rate:1.5, pea:'sun',    splash:0,  homing:false, slow:0, eco:true },
+  { id:'tri_melon',  name:'冰瓜三體皇',   color:'#2d936c', accent:'#80ed99', atk:42, rate:1.1, pea:'melon',  splash:64, homing:false, slow:0.4 },
+  { id:'tri_cat',    name:'追蹤香蒲三體', color:'#f15bb5', accent:'#ffc8dd', atk:22, rate:2.2, pea:'homing', splash:0,  homing:true,  slow:0 },
+  { id:'tri_cannon', name:'三體玉米加農', color:'#e9c46a', accent:'#ff595e', atk:62, rate:0.85,pea:'cob',    splash:76, homing:true,  slow:0 }
+];
+const PLANT_MAP = {};
+PLANT_DEFS.forEach(p => { PLANT_MAP[p.id] = p; });
+
+const ZOMBIE_DEFS = [
+  { id:'normal',     name:'普通殭屍',       hp:75,   speed:0.088, scale:1.0, color:'#7f9c6d', coat:'#5d4a3c', score:15 },
+  { id:'cone',       name:'路障殭屍',       hp:165,  speed:0.085, scale:1.05,color:'#7f9c6d', coat:'#5a4d3f', score:25 },
+  { id:'bucket',     name:'鐵桶殭屍',       hp:320,  speed:0.082, scale:1.08,color:'#7f9c6d', coat:'#465359', score:40 },
+  { id:'newspaper',  name:'讀報殭屍',       hp:210,  speed:0.086, scale:1.04,color:'#8ca37a', coat:'#5c4d66', score:35, rage:true },
+  { id:'football',   name:'橄欖球殭屍',     hp:460,  speed:0.118, scale:1.14,color:'#87a176', coat:'#b5172c', score:55 },
+  { id:'ice_coffin', name:'冰棺殭屍',       hp:680,  speed:0.075, scale:1.22,color:'#74c0fc', coat:'#1971c2', score:75 },
+  { id:'gargantuar', name:'伽剛特爾巨人',   hp:1350, speed:0.064, scale:1.50,color:'#6f8b60', coat:'#4f3728', score:160, giant:true },
+  { id:'giga_garg',  name:'紅眼加蘭特巨人', hp:2200, speed:0.068, scale:1.50,color:'#586955', coat:'#351c28', score:240, giant:true, redEyes:true }
+];
+const ZOMBIE_MAP = {};
+ZOMBIE_DEFS.forEach(z => { ZOMBIE_MAP[z.id] = z; });
+
+const BOSS_DEFS = [
+  { stage:1, id:'boss_dancer',  name:'舞王殭屍王',         hp:3200,  speed:0.045, scale:2.0, color:'#9b5de5', aura:'#f15bb5', theme:'disco' },
+  { stage:2, id:'boss_bull',    name:'騎牛大鬼殭屍王',     hp:5600,  speed:0.050, scale:2.0, color:'#d97706', aura:'#fbbf24', theme:'bull' },
+  { stage:3, id:'boss_tallnut', name:'高大堅果巨人王',     hp:8800,  speed:0.042, scale:2.0, color:'#48bfe3', aura:'#72efdd', theme:'tallnut' },
+  { stage:4, id:'boss_zomboss', name:'殭王博士機甲',       hp:13500, speed:0.038, scale:2.0, color:'#52796f', aura:'#ff595e', theme:'mecha' },
+  { stage:5, id:'boss_triple',  name:'三體融合終極魔王',   hp:20000, speed:0.044, scale:2.0, color:'#6a0dad', aura:'#ffbe0b', theme:'triple' }
+];
+
+function makeDefaultConfig(){
+  const pCustom = {};
+  PLANT_DEFS.forEach(p => { pCustom[p.id] = { atk:p.atk, rate:p.rate }; });
+  const zCustom = {};
+  ZOMBIE_DEFS.forEach(z => { zCustom[z.id] = z.hp; });
+  const bCustom = {};
+  BOSS_DEFS.forEach(b => { bCustom[b.id] = b.hp; });
+  return {
+    maxPlants: 999,
+    initPlants: 6,
+    plantSpeedPct: 100,
+    plantAtkPct: 100,
+    freezeSec: 3.0,
+    skillCds: [14, 18, 22, 16, 12],
+    shootGatePct: 65,
+    wSub: 32,
+    wDiv: 18,
+    wAdd: 36,
+    wMul: 14,
+    dynWidth: true,
+    dynSpeed: 'medium',
+    addDmgThreshold: 90,
+    mulDmgThreshold: 240,
+    zHpMult: 100,
+    bossHpMult: 100,
+    demonHpMult: 100,
+    plantUnits: pCustom,
+    zombieHps: zCustom,
+    bossHps: bCustom
+  };
+}
+
+let CFG = makeDefaultConfig();
+
+function loadConfig(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    applyConfigObj(data, false);
+  } catch(e){}
+}
+
+function saveConfig(){
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(CFG)); } catch(e){}
+}
+
+function applyConfigObj(data, liveSync){
+  if (!data || typeof data !== 'object') return;
+  const def = makeDefaultConfig();
+  CFG.maxPlants = Math.round(clamp(Number(data.maxPlants ?? def.maxPlants), 10, 9999));
+  CFG.initPlants = Math.round(clamp(Number(data.initPlants ?? def.initPlants), 1, 100));
+  CFG.plantSpeedPct = Math.round(clamp(Number(data.plantSpeedPct ?? def.plantSpeedPct), 30, 500));
+  CFG.plantAtkPct = Math.round(clamp(Number(data.plantAtkPct ?? def.plantAtkPct), 30, 500));
+  CFG.freezeSec = +clamp(Number(data.freezeSec ?? def.freezeSec), 0.5, 30).toFixed(1);
+  if (Array.isArray(data.skillCds) && data.skillCds.length >= 5){
+    CFG.skillCds = data.skillCds.slice(0,5).map((v,i)=> Math.round(clamp(Number(v ?? def.skillCds[i]), 1, 120)));
+  }
+  CFG.shootGatePct = Math.round(clamp(Number(data.shootGatePct ?? def.shootGatePct), 0, 100));
+  CFG.wSub = Math.round(clamp(Number(data.wSub ?? def.wSub), 0, 100));
+  CFG.wDiv = Math.round(clamp(Number(data.wDiv ?? def.wDiv), 0, 100));
+  CFG.wAdd = Math.round(clamp(Number(data.wAdd ?? def.wAdd), 0, 100));
+  CFG.wMul = Math.round(clamp(Number(data.wMul ?? def.wMul), 0, 100));
+  CFG.dynWidth = data.dynWidth !== undefined ? !!data.dynWidth : def.dynWidth;
+  CFG.dynSpeed = ['slow','medium','fast'].includes(data.dynSpeed) ? data.dynSpeed : 'medium';
+  CFG.addDmgThreshold = Math.round(clamp(Number(data.addDmgThreshold ?? def.addDmgThreshold), 10, 5000));
+  CFG.mulDmgThreshold = Math.round(clamp(Number(data.mulDmgThreshold ?? def.mulDmgThreshold), 30, 10000));
+  CFG.zHpMult = Math.round(clamp(Number(data.zHpMult ?? def.zHpMult), 20, 1000));
+  CFG.bossHpMult = Math.round(clamp(Number(data.bossHpMult ?? def.bossHpMult), 20, 1000));
+  CFG.demonHpMult = Math.round(clamp(Number(data.demonHpMult ?? def.demonHpMult), 20, 1000));
+
+  if (data.plantUnits && typeof data.plantUnits === 'object'){
+    PLANT_DEFS.forEach(p => {
+      const pu = data.plantUnits[p.id];
+      if (pu){
+        CFG.plantUnits[p.id] = {
+          atk: Math.round(clamp(Number(pu.atk ?? p.atk), 1, 9999)),
+          rate: +clamp(Number(pu.rate ?? p.rate), 0.2, 20).toFixed(2)
+        };
+      }
+    });
+  }
+  if (data.zombieHps && typeof data.zombieHps === 'object'){
+    ZOMBIE_DEFS.forEach(z => {
+      if (data.zombieHps[z.id] !== undefined){
+        CFG.zombieHps[z.id] = Math.round(clamp(Number(data.zombieHps[z.id]), 10, 999999));
+      }
+    });
+  }
+  if (data.bossHps && typeof data.bossHps === 'object'){
+    BOSS_DEFS.forEach(b => {
+      if (data.bossHps[b.id] !== undefined){
+        CFG.bossHps[b.id] = Math.round(clamp(Number(data.bossHps[b.id]), 100, 9999999));
+      }
+    });
+  }
+  if (liveSync && G){
+    // 即時壓縮技能冷卻與套用上限與場上血量比例
+    for (let i = 0; i < 5; i++){
+      if (G.skillCdLeft[i] > CFG.skillCds[i]) G.skillCdLeft[i] = CFG.skillCds[i];
+    }
+    enforcePlantCap();
+    G.enemies.forEach(e => {
+      const ratio = e.maxHp > 0 ? clamp(e.hp / e.maxHp, 0.05, 1) : 1;
+      const newMax = computeEnemyMaxHp(e.kind, e.defId, e.stageMult);
+      e.maxHp = newMax;
+      e.hp = Math.max(1, Math.round(newMax * ratio));
+    });
+    updateHudDom();
+    updateSkillDom();
+  }
+}
+
+loadConfig();
+
+/* ==================== 2. 音效合成引擎（全面容錯） ==================== */
+let soundOn = true;
+let audioCtx = null;
+const lastSfxTime = {};
+function getAudio(){
+  if (!soundOn) return null;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  } catch(e){ return null; }
+}
+function playTone(tag, f0, f1, dur, type, vol, minGap){
+  if (!soundOn) return;
+  const now = performance.now();
+  if (minGap && now - (lastSfxTime[tag] || 0) < minGap) return;
+  lastSfxTime[tag] = now;
+  const ac = getAudio();
+  if (!ac) return;
+  try {
+    const t0 = ac.currentTime;
+    const o = ac.createOscillator();
+    const g = ac.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(f0, t0);
+    if (f1) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t0 + dur);
+    g.gain.setValueAtTime(vol || 0.08, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    o.connect(g); g.connect(ac.destination);
+    o.start(t0); o.stop(t0 + dur + 0.02);
+  } catch(e){}
+}
+const SFX = {
+  shoot:  ()=> playTone('shoot', 560, 260, 0.06, 'square', 0.026, 60),
+  hit:    ()=> playTone('hit', 210, 95, 0.05, 'triangle', 0.035, 55),
+  gateUp: ()=> playTone('gup', 520, 880, 0.09, 'triangle', 0.07, 45),
+  gateBad:()=> playTone('gbad', 220, 110, 0.16, 'sawtooth', 0.09, 90),
+  gateGood:()=>{ playTone('gg1', 587, 880, 0.12, 'triangle', 0.09, 60); },
+  fuse:   ()=>{ playTone('f1', 523, 1046, 0.18, 'triangle', 0.1, 80); },
+  boom:   ()=>{ playTone('boom', 140, 38, 0.34, 'sawtooth', 0.16, 70); },
+  freeze: ()=>{ playTone('frz', 1100, 1750, 0.32, 'sine', 0.11, 100); },
+  bowl:   ()=>{ playTone('bowl', 180, 320, 0.11, 'triangle', 0.11, 55); },
+  warn:   ()=>{ playTone('warn', 760, 520, 0.12, 'sawtooth', 0.05, 500); },
+  win:    ()=>{ [523,659,784,1046].forEach((f,i)=> setTimeout(()=>playTone('w'+i, f, f*1.02, 0.18, 'triangle', 0.1, 0), i*95)); },
+  lose:   ()=>{ [380,310,240,170].forEach((f,i)=> setTimeout(()=>playTone('l'+i, f, f*0.9, 0.22, 'sawtooth', 0.1, 0), i*120)); }
+};
+
+/* ==================== 3. 全裝置智慧偵測＆響應式切換 ==================== */
+const DEVICE_MODES = ['auto', 'phone', 'ipad', 'ipad-air-2026', 'ipad-clean', 'pc'];
+let userDeviceOverride = 'auto';
+let activeDevice = 'pc';
+let hideCanvasSkillsOnWide = false;
+
+function detectHardwareDevice(){
+  const ua = navigator.userAgent || '';
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const dpr = window.devicePixelRatio || 1;
+  const maxDim = Math.max(w, h);
+  const minDim = Math.min(w, h);
+  const isTouch = (navigator.maxTouchPoints || 0) > 1 || ('ontouchstart' in window);
+  const isIpadUa = /iPad/i.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
+  const isMobileUa = /iPhone|Android.*Mobile|Mobile Safari/i.test(ua);
+
+  if (isIpadUa){
+    // iPad Air 11 (2026) 邏輯解析度約 1180x820 或 1194x834 (DPR=2)
+    if (dpr >= 2 && maxDim >= 1080 && maxDim <= 1260 && minDim >= 760 && minDim <= 880){
+      return 'ipad-air-2026';
+    }
+    return 'ipad';
+  }
+  if (isMobileUa || w < 640){
+    return 'phone';
+  }
+  if (isTouch && w >= 640 && w <= 1240){
+    return 'ipad';
+  }
+  return 'pc';
+}
+
+function getDeviceLabel(mode){
+  const map = {
+    'phone': '📱 行動電話',
+    'ipad': '📟 一般 iPad',
+    'ipad-air-2026': '✨ iPad Air 11 (2026)',
+    'ipad-clean': '🖼️ iPad 純淨滿版',
+    'pc': '💻 PC 電腦'
+  };
+  return map[mode] || '💻 PC 電腦';
+}
+
+function applyDeviceLayout(){
+  const detected = detectHardwareDevice();
+  activeDevice = (userDeviceOverride === 'auto') ? detected : userDeviceOverride;
+  const w = window.innerWidth;
+  const isWide = (activeDevice === 'pc' && w >= 980)
+              || (activeDevice === 'ipad-air-2026' && w >= 960)
+              || (activeDevice === 'ipad' && w >= 1024);
+
+  document.body.classList.remove('dev-phone','dev-ipad','dev-ipad-air-2026','dev-ipad-clean','dev-pc','layout-wide');
+  document.body.classList.add('dev-' + activeDevice);
+  if (isWide && activeDevice !== 'ipad-clean') document.body.classList.add('layout-wide');
+
+  const lbl = getDeviceLabel(activeDevice) + (userDeviceOverride === 'auto' ? ' (自動)' : ' (手動)');
+  byId('deviceBadge').textContent = getDeviceLabel(activeDevice);
+  byId('leftDeviceName').textContent = lbl;
+  byId('canvasSkills').classList.toggle('hide-on-wide', !!(isWide && hideCanvasSkillsOnWide));
+
+  const guide = byId('bottomGuide');
+  if (activeDevice === 'pc'){
+    guide.textContent = '◀ A/D 或方向鍵移動・滑鼠拖曳・1~5 施放特技 ▶';
+  } else {
+    guide.textContent = '◀ 左手滑動移動・右手點 1~5 特技・能量滿隨機拿三體 ▶';
+  }
+  resizeCanvas();
+}
+
+/* ==================== 4. 3D 偽透視座標＆畫布尺寸 ==================== */
+const canvas = byId('gameCanvas');
+const ctx = canvas.getContext('2d');
+let CW = 480, CH = 800, DPR = 1;
+
+function resizeCanvas(){
+  const wrap = byId('stageWrap');
+  const rect = wrap.getBoundingClientRect();
+  CW = Math.max(320, Math.round(rect.width || 480));
+  CH = Math.max(480, Math.round(rect.height || 760));
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(CW * DPR);
+  canvas.height = Math.round(CH * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+
+// 3D 偽透視投影：z=0 為遠端地平線，z=1 為玩家底端防線
+const HORIZON_Y_RATIO = 0.165;
+const PLAYER_Y_RATIO = 0.855;
+const DANGER_Y_RATIO = 0.945;
+
+function project(nx, z){
+  // nx in [-1, 1] 表示公路左緣到右緣
+  const zp = Math.pow(clamp(z, -0.08, 1.15), 1.38);
+  const topY = CH * HORIZON_Y_RATIO;
+  const botY = CH * PLAYER_Y_RATIO;
+  const y = topY + (botY - topY) * zp;
+  const topHalfW = CW * 0.175;
+  const botHalfW = CW * 0.455;
+  const halfW = topHalfW + (botHalfW - topHalfW) * zp;
+  const x = CW * 0.5 + nx * halfW;
+  const scale = 0.36 + 0.78 * zp;
+  return { x, y, halfW, scale, zp };
+}
+
+/* ==================== 5. 遊戲主狀態 ==================== */
+let G = null;
+let gameSpeed = 1;
+let toastTimer = 0;
+
+function showToast(msg){
+  const el = byId('toastBar');
+  el.textContent = msg;
+  el.classList.add('show');
+  toastTimer = 2.6;
+}
+
+function getPlantUnitStats(pid){
+  const base = PLANT_MAP[pid] || PLANT_DEFS[0];
+  const cu = CFG.plantUnits[pid] || { atk:base.atk, rate:base.rate };
+  return {
+    atk: cu.atk * (CFG.plantAtkPct / 100),
+    rate: cu.rate * (CFG.plantSpeedPct / 100)
+  };
+}
+
+function computeEnemyMaxHp(kind, defId, stageMult){
+  const sm = stageMult || 1;
+  if (kind === 'boss'){
+    const b = BOSS_DEFS.find(x => x.id === defId) || BOSS_DEFS[0];
+    const base = CFG.bossHps[b.id] ?? b.hp;
+    return Math.max(100, Math.round(base * (CFG.bossHpMult / 100)));
+  }
+  if (kind === 'demon'){
+    return Math.max(40, Math.round(defId * (CFG.demonHpMult / 100) * sm));
+  }
+  const z = ZOMBIE_MAP[defId] || ZOMBIE_DEFS[0];
+  const base = CFG.zombieHps[z.id] ?? z.hp;
+  return Math.max(15, Math.round(base * (CFG.zHpMult / 100) * sm));
+}
+
+function createInitialSquad(n){
+  const sq = {};
+  PLANT_DEFS.forEach(p => { sq[p.id] = 0; });
+  const count = clamp(Math.round(n), 1, CFG.maxPlants);
+  // 保證開局有基礎射手與至少 1~2 株三體高堅果（方便體驗特技5 堅果保齡球）
+  if (count >= 3){
+    sq.tri_pea = Math.max(1, count - 2);
+    sq.tri_nut = 2;
+  } else if (count === 2){
+    sq.tri_pea = 1;
+    sq.tri_nut = 1;
+  } else {
+    sq.tri_pea = 1;
+  }
+  return sq;
+}
+
+function getTotalPlants(){
+  if (!G) return 0;
+  let s = 0;
+  for (let i = 0; i < PLANT_DEFS.length; i++) s += (G.squad[PLANT_DEFS[i].id] || 0);
+  return s;
+}
+
+function enforcePlantCap(){
+  if (!G) return 0;
+  let total = getTotalPlants();
+  if (total <= CFG.maxPlants) return 0;
+  const excess = total - CFG.maxPlants;
+  removePlantsFromSquad(excess);
+  G.sun += excess * 15;
+  G.gold += excess * 10;
+  return excess;
+}
+
+function addRandomPlants(count, specificId){
+  if (!G || count <= 0) return { added:0, excess:0, pickedId:null };
+  let added = 0, excess = 0, lastId = specificId || null;
+  for (let i = 0; i < count; i++){
+    if (getTotalPlants() >= CFG.maxPlants){
+      excess++;
+      G.sun += 15;
+      G.gold += 10;
+    } else {
+      const pid = specificId || PLANT_DEFS[randInt(0, PLANT_DEFS.length - 1)].id;
+      G.squad[pid] = (G.squad[pid] || 0) + 1;
+      lastId = pid;
+      added++;
+    }
+  }
+  if (excess > 0){
+    addFloatText(project(G.playerX, 0.92).x, CH * 0.78, `上限滿！溢出 +${excess*15}☀️`, '#ffe066', 14);
+  }
+  return { added, excess, pickedId:lastId };
+}
+
+function removePlantsFromSquad(count){
+  if (!G || count <= 0) return;
+  let rem = Math.min(count, getTotalPlants());
+  // 優先消耗前排堅果以外，或依比例均勻扣除
+  while (rem > 0){
+    const activeIds = PLANT_DEFS.map(p => p.id).filter(id => G.squad[id] > 0);
+    if (activeIds.length === 0) break;
+    const pid = activeIds[randInt(0, activeIds.length - 1)];
+    G.squad[pid]--;
+    rem--;
+  }
+}
+
+function initStage(stageNum, keepResources){
+  const st = clamp(stageNum || 1, 1, 5);
+  const prevSun = (keepResources && G) ? G.sun : 100;
+  const prevGold = (keepResources && G) ? G.gold : 0;
+  G = {
+    state: 'ready', // ready | playing | paused | win | lose
+    stage: st,
+    time: 0,
+    roadScroll: 0,
+    progress: 0, // 0 ~ 100
+    duration: 46 + st * 8,
+    bossSpawned: false,
+    bossRef: null,
+    playerX: 0, // [-0.82, 0.82]
+    targetX: 0,
+    moveCharge: 0, // 移動隨機獲得三體植物充能 [0..1]
+    lastPlayerX: 0,
+    squad: createInitialSquad(CFG.initPlants),
+    sun: prevSun,
+    gold: prevGold,
+    kills: 0,
+    fireTimer: 0,
+    recoil: 0,
+    rapidUntil: 0,
+    freezeUntil: 0,
+    dangerLevel: 0,
+    shake: 0,
+    skillCdLeft: [0, 0, 0, 0, 0],
+    gateTimer: 2.2,
+    waveTimer: 1.4,
+    crateTimer: 5.5,
+    demonTimer: 11.0,
+    gates: [],
+    crates: [],
+    enemies: [],
+    bullets: [],
+    bowlingBalls: [],
+    particles: [],
+    cracks: [],
+    beams: [],
+    floats: []
+  };
+  updateHudDom();
+  updateSkillDom();
+}
+
+/* ==================== 6. 道路指示牌生成引擎（含 ×2 上限與固定鎖定三規則） ==================== */
+function pickWeightedOp(){
+  const wSub = CFG.wSub, wDiv = CFG.wDiv, wAdd = CFG.wAdd, wMul = CFG.wMul;
+  const sum = wSub + wDiv + wAdd + wMul;
+  if (sum <= 0) return 'add';
+  let r = Math.random() * sum;
+  if (r < wSub) return 'sub'; r -= wSub;
+  if (r < wDiv) return 'div'; r -= wDiv;
+  if (r < wAdd) return 'add';
+  return 'mul';
+}
+
+function makeGateHalf(op, fixed){
+  const plantId = PLANT_DEFS[randInt(0, PLANT_DEFS.length - 1)].id;
+  if (op === 'mul'){
+    // 嚴格遵守：乘法最高永遠只有 ×2
+    return { op:'mul', val:2, ladderIdx:MUL_LADDER.length - 1, dmgAcc:0, fixed:!!fixed, plantId, hitFlash:0 };
+  }
+  if (op === 'div'){
+    const idx = randInt(0, 3); // ÷5 ~ ÷2
+    return { op:'div', val:MUL_LADDER[idx].val, ladderIdx:idx, dmgAcc:0, fixed:!!fixed, plantId, hitFlash:0 };
+  }
+  if (op === 'sub'){
+    const v = randInt(2, 6 + G.stage * 2);
+    return { op:'sub', val:v, dmgAcc:0, fixed:!!fixed, plantId, hitFlash:0 };
+  }
+  // add
+  const v = randInt(2, 5 + G.stage * 2);
+  return { op:'add', val:v, dmgAcc:0, fixed:!!fixed, plantId, hitFlash:0 };
+}
+
+function spawnGateRow(){
+  const isFixed = (Math.random() * 100) >= CFG.shootGatePct;
+  let left, right;
+
+  if (isFixed){
+    // 固定指示牌嚴格規則：一定是一正一負、或一乘一除、或兩個都負
+    const negW = Math.max(1, CFG.wSub + CFG.wDiv);
+    const addW = Math.max(1, CFG.wAdd);
+    const mulW = Math.max(1, CFG.wMul);
+    const pPosNeg = addW * 1.2;
+    const pMulDiv = (mulW + CFG.wDiv) * 0.9;
+    const pBothNeg = negW * 0.65;
+    const tot = pPosNeg + pMulDiv + pBothNeg;
+    const roll = Math.random() * tot;
+
+    if (roll < pPosNeg){
+      left = makeGateHalf('add', true);
+      right = makeGateHalf('sub', true);
+    } else if (roll < pPosNeg + pMulDiv){
+      left = makeGateHalf('mul', true); // 最高 ×2
+      right = makeGateHalf('div', true);
+    } else {
+      const opA = (Math.random() * (CFG.wSub + CFG.wDiv + 1) < CFG.wDiv) ? 'div' : 'sub';
+      const opB = (Math.random() * (CFG.wSub + CFG.wDiv + 1) < CFG.wDiv) ? 'div' : 'sub';
+      left = makeGateHalf(opA, true);
+      right = makeGateHalf(opB, true);
+    }
+    if (Math.random() < 0.5){ const t = left; left = right; right = t; }
+  } else {
+    left = makeGateHalf(pickWeightedOp(), false);
+    right = makeGateHalf(pickWeightedOp(), false);
+  }
+
+  // 動態寬度設定（splitX in [-0.45, 0.45]，0 代表等寬）
+  const initSplit = CFG.dynWidth ? rand(-0.34, 0.34) : 0;
+  const spdMap = { slow:0.45, medium:0.95, fast:1.75 };
+  G.gates.push({
+    z: 0.02,
+    speed: 0.145,
+    splitX: initSplit,
+    splitTarget: CFG.dynWidth ? rand(-0.38, 0.38) : 0,
+    splitSpeed: spdMap[CFG.dynSpeed] || 0.95,
+    splitCd: rand(0.6, 1.5),
+    left, right,
+    passed: false
+  });
+}
+
+function gateText(h){
+  if (h.op === 'add') return '+' + h.val;
+  if (h.op === 'sub') return '-' + h.val;
+  if (h.op === 'mul') return '×' + Math.min(2, h.val);
+  return '÷' + h.val;
+}
+
+function isGatePositive(h){
+  return h.op === 'add' || h.op === 'mul';
+}
+
+function damageGateHalf(h, dmg, wx, wy){
+  h.hitFlash = 0.12;
+  if (h.fixed){
+    spawnParticles(wx, wy, '#cfd8dc', 3, 70);
+    return false; // 阻擋子彈但不改變數值
+  }
+  if (h.op === 'mul' && h.val >= 2){
+    // 已達 ×2 MAX 上限：子彈穿透並彈出金色火花
+    spawnParticles(wx, wy, '#ffe066', 4, 90);
+    return true; // 穿透
+  }
+  if (h.op === 'add' || h.op === 'sub'){
+    h.dmgAcc += dmg;
+    const th = Math.max(10, CFG.addDmgThreshold);
+    while (h.dmgAcc >= th){
+      h.dmgAcc -= th;
+      if (h.op === 'sub'){
+        h.val--;
+        if (h.val <= 0){ h.op = 'add'; h.val = 1; } // 跳過 0 直接翻綠 +1
+      } else {
+        h.val++;
+      }
+      SFX.gateUp();
+      spawnParticles(wx, wy, '#72efdd', 7, 110);
+    }
+    return false;
+  }
+  if (h.op === 'div'){
+    h.dmgAcc += dmg;
+    const th = Math.max(30, CFG.mulDmgThreshold);
+    while (h.dmgAcc >= th && h.op === 'div'){
+      h.dmgAcc -= th;
+      h.ladderIdx = Math.min(MUL_LADDER.length - 1, (h.ladderIdx ?? 0) + 1);
+      const step = MUL_LADDER[h.ladderIdx];
+      h.op = step.op;
+      h.val = step.val;
+      SFX.gateUp();
+      spawnParticles(wx, wy, '#38b6ff', 10, 140);
+      if (h.op === 'mul'){
+        h.dmgAcc = 0; // 到達 ×2 MAX
+        addFloatText(wx, wy - 16, '👑 逆轉 ×2 MAX!', '#ffe066', 14);
+        break;
+      }
+    }
+    return false;
+  }
+  return false;
+}
+
+function applyGateEffect(h){
+  const cur = getTotalPlants();
+  const px = project(G.playerX, 0.94).x;
+  const py = CH * 0.77;
+  if (h.op === 'add'){
+    const res = addRandomPlants(h.val, Math.random() < 0.55 ? h.plantId : null);
+    SFX.gateGood();
+    addFloatText(px, py, `+${h.val} ${PLANT_MAP[res.pickedId || h.plantId].name}!`, '#74f784', 16);
+    spawnParticles(px, py + 24, '#52e060', 14, 150);
+  } else if (h.op === 'mul'){
+    const mult = Math.min(2, h.val); // 嚴格上限 ×2
+    const delta = cur * (mult - 1);
+    addRandomPlants(delta, null);
+    SFX.fuse();
+    addFloatText(px, py, `👑 軍團 ×${mult} 翻倍！`, '#69dbff', 18);
+    spawnParticles(px, py + 24, '#38b6ff', 22, 180);
+  } else if (h.op === 'sub'){
+    removePlantsFromSquad(h.val);
+    SFX.gateBad();
+    G.shake = Math.max(G.shake, 7);
+    addFloatText(px, py, `-${h.val} 植物損失！`, '#ff6b7a', 16);
+    spawnParticles(px, py + 24, '#ff4f5e', 14, 140);
+  } else if (h.op === 'div'){
+    const target = Math.floor(cur / h.val);
+    const loss = Math.max(0, cur - target);
+    removePlantsFromSquad(loss);
+    SFX.gateBad();
+    G.shake = Math.max(G.shake, 10);
+    addFloatText(px, py, `÷${h.val} 軍團銳減！`, '#e599f7', 17);
+    spawnParticles(px, py + 24, '#cc5de8', 18, 160);
+  }
+  updateHudDom();
+  updateSkillDom();
+}
+
+/* ==================== 7. 殭屍、魔門、寶箱與魔王生成 ==================== */
+function spawnZombieWave(){
+  const st = G.stage;
+  const prog = G.progress / 100;
+  const count = randInt(2 + Math.floor(st * 0.6), 4 + st + Math.floor(prog * 3));
+  const pool = ['normal', 'cone'];
+  if (prog > 0.15 || st >= 2) pool.push('bucket', 'newspaper');
+  if (prog > 0.35 || st >= 2) pool.push('football');
+  if (prog > 0.50 || st >= 3) pool.push('ice_coffin');
+  if (prog > 0.60 || st >= 2) pool.push('gargantuar');
+  if (prog > 0.78 || st >= 4) pool.push('giga_garg');
+
+  const stageMult = 1 + (st - 1) * 0.25 + prog * 0.35;
+  for (let i = 0; i < count; i++){
+    const zid = pool[randInt(0, pool.length - 1)];
+    const zdef = ZOMBIE_MAP[zid];
+    const maxHp = computeEnemyMaxHp('zombie', zid, stageMult);
+    G.enemies.push({
+      kind: 'zombie',
+      defId: zid,
+      name: zdef.name,
+      nx: rand(-0.78, 0.78),
+      z: 0.02 + rand(0, 0.05),
+      hp: maxHp,
+      maxHp: maxHp,
+      speed: zdef.speed * rand(0.92, 1.08),
+      scale: zdef.scale,
+      hitFlash: 0,
+      slowUntil: 0,
+      enraged: false,
+      slamTimer: rand(2.2, 4.0),
+      slamAnim: 0,
+      phase: rand(0, 6.28)
+    });
+  }
+}
+
+function spawnDemonGate(){
+  const tiers = [88, 180, 300, 500, 900];
+  const tierVal = tiers[Math.min(tiers.length - 1, Math.floor((G.progress / 100) * 3.5) + (G.stage - 1))];
+  const stageMult = 1 + (G.stage - 1) * 0.22;
+  const maxHp = computeEnemyMaxHp('demon', tierVal, stageMult);
+  const side = Math.random() < 0.5 ? -0.42 : 0.42;
+  G.enemies.push({
+    kind: 'demon',
+    defId: tierVal,
+    name: `巨型魔門 (${tierVal})`,
+    nx: side,
+    z: 0.02,
+    hp: maxHp,
+    maxHp: maxHp,
+    speed: 0.068,
+    scale: 1.55,
+    hitFlash: 0,
+    slowUntil: 0,
+    rewardPlants: randInt(4, 7 + G.stage),
+    phase: 0
+  });
+}
+
+function spawnMysteryCrate(){
+  const maxHp = Math.round((55 + G.stage * 35) * (CFG.zHpMult / 100));
+  G.crates.push({
+    nx: rand(-0.72, 0.72),
+    z: 0.02,
+    hp: maxHp,
+    maxHp: maxHp,
+    speed: 0.135,
+    hitFlash: 0,
+    bob: rand(0, 6.28)
+  });
+}
+
+function spawnStageBoss(){
+  G.bossSpawned = true;
+  const bdef = BOSS_DEFS[clamp(G.stage - 1, 0, BOSS_DEFS.length - 1)];
+  const maxHp = computeEnemyMaxHp('boss', bdef.id, 1);
+  const boss = {
+    kind: 'boss',
+    defId: bdef.id,
+    name: bdef.name,
+    nx: 0,
+    z: 0.04,
+    hp: maxHp,
+    maxHp: maxHp,
+    speed: bdef.speed,
+    scale: bdef.scale, // 2.0 倍巨無霸體型
+    hitFlash: 0,
+    slowUntil: 0,
+    slamTimer: 3.2,
+    slamAnim: 0,
+    summonTimer: 5.5,
+    phase: 0
+  };
+  G.enemies.push(boss);
+  G.bossRef = boss;
+  G.shake = 14;
+  SFX.boom();
+  showToast(`👑 警告！關卡 ${G.stage} 魔王【${bdef.name}】現身！`);
+  byId('bossBarWrap').classList.add('show');
+  byId('bossBarName').textContent = '👑 ' + bdef.name;
+}
+
+/* ==================== 8. 五大特技系統（含冰凍與堅果保齡球） ==================== */
+const skillLastTap = [0,0,0,0,0];
+
+function pulseSkillButtons(idx){
+  const cBtn = byId('cSk' + idx);
+  const sBtn = byId('sSk' + idx);
+  [cBtn, sBtn].forEach(el => {
+    if (!el) return;
+    el.classList.remove('key-pulse');
+    void el.offsetWidth;
+    el.classList.add('key-pulse');
+    setTimeout(()=> el.classList.remove('key-pulse'), 220);
+  });
+}
+
+function castSkill(idx){
+  if (!G || G.state !== 'playing') return;
+  const now = performance.now();
+  if (now - skillLastTap[idx] < 240) return; // 防連點去抖動
+  skillLastTap[idx] = now;
+
+  if (G.skillCdLeft[idx] > 0.05){
+    showToast(`⏳ 特技 ${idx+1} 冷卻中（剩餘 ${G.skillCdLeft[idx].toFixed(1)} 秒）`);
+    playTone('cd', 260, 200, 0.07, 'sine', 0.05, 180);
+    return;
+  }
+
+  // 特技 5：堅果保齡球 —— 若陣營中堅果數量為 0 則完全無任何效果且不扣冷卻
+  if (idx === 4){
+    const nutCount = G.squad.tri_nut || 0;
+    if (nutCount <= 0){
+      showToast('🌰 目前陣營堅果數量為 0，無法發動堅果保齡球！');
+      playTone('noammo', 190, 150, 0.09, 'sine', 0.05, 220);
+      return;
+    }
+    G.squad.tri_nut = 0;
+    G.skillCdLeft[4] = CFG.skillCds[4];
+    pulseSkillButtons(4);
+    SFX.bowl();
+    G.shake = Math.max(G.shake, 9);
+
+    const nutAtk = getPlantUnitStats('tri_nut').atk;
+    const baseDmg = Math.round(240 + nutAtk * 28 + G.stage * 90);
+    // 滾出所有堅果（視覺上最多同屏 32 顆超大型堅果保齡球，若堅果更多則把額外堅果合併加乘傷害確保 60fps）
+    const visualBalls = Math.min(nutCount, 32);
+    const dmgScale = nutCount / visualBalls;
+    for (let i = 0; i < visualBalls; i++){
+      const spread = visualBalls > 1 ? ((i / (visualBalls - 1)) - 0.5) * 0.72 : 0;
+      const startNx = clamp(G.playerX + spread * 0.5, -0.82, 0.82);
+      const vx = (Math.random() < 0.5 ? -1 : 1) * rand(0.35, 0.85);
+      G.bowlingBalls.push({
+        nx: startNx,
+        z: 0.94 - (i % 4) * 0.025,
+        vx: vx,
+        vz: -0.68 - rand(0, 0.18),
+        dmg: Math.round(baseDmg * dmgScale),
+        rot: rand(0, 6.28),
+        bounces: 6,
+        hitSet: new Set()
+      });
+    }
+    addFloatText(project(G.playerX, 0.9).x, CH * 0.72, `🎳 滾出 ${nutCount} 顆三體高堅果！`, '#ffd8a8', 18);
+    showToast(`🎳 堅果保齡球！滾出陣營全部 ${nutCount} 顆堅果撞擊敵軍！`);
+    updateHudDom();
+    updateSkillDom();
+    return;
+  }
+
+  // 特技 1：三體櫻桃炸彈（多層半透明核爆＋地殼裂縫＋劇烈震動）
+  if (idx === 0){
+    G.skillCdLeft[0] = CFG.skillCds[0];
+    pulseSkillButtons(0);
+    SFX.boom();
+    G.shake = 22;
+    const dmg = Math.round((420 + getTotalPlants() * 14) * (CFG.plantAtkPct / 100));
+    // 三處半透明核爆與地殼裂縫
+    [ {nx:-0.42, z:0.55}, {nx:0.42, z:0.48}, {nx:0, z:0.34} ].forEach(pt => {
+      const p = project(pt.nx, pt.z);
+      spawnExplosion(p.x, p.y, 130, '#ff3b30', '#ffbe0b');
+      spawnGroundCrack(pt.nx, pt.z);
+    });
+    for (let i = G.enemies.length - 1; i >= 0; i--){
+      damageEnemy(G.enemies[i], dmg, '#ff758f');
+    }
+    G.crates.forEach(c => { c.hp -= dmg; });
+    showToast('🍒 三體櫻桃核爆！全場地殼震裂造成毀滅傷害！');
+  }
+  // 特技 2：向日葵暴走（聖光柱＋射速暴走＋立即隨機召喚三體植物）
+  else if (idx === 1){
+    G.skillCdLeft[1] = CFG.skillCds[1];
+    pulseSkillButtons(1);
+    SFX.fuse();
+    G.rapidUntil = G.time + 5.5;
+    const bonus = 3 + Math.min(5, G.stage);
+    addRandomPlants(bonus, null);
+    G.sun += 150;
+    for (let i = 0; i < 6; i++){
+      G.beams.push({ x: CW * (0.14 + i * 0.145), life: 1.35, maxLife: 1.35, col:'#ffe066' });
+    }
+    spawnParticles(project(G.playerX, 0.92).x, CH * 0.82, '#ffe066', 28, 220);
+    showToast(`🌻 向日葵暴走！射速×2.2 並空降 +${bonus} 株三體增援！`);
+  }
+  // 特技 3：三體加農炮（5連發真實追尾玉米核彈）
+  else if (idx === 2){
+    G.skillCdLeft[2] = CFG.skillCds[2];
+    pulseSkillButtons(2);
+    SFX.boom();
+    G.shake = 12;
+    const baseDmg = Math.round((360 + getTotalPlants() * 12) * (CFG.plantAtkPct / 100));
+    for (let i = 0; i < 5; i++){
+      G.bullets.push({
+        nx: clamp(G.playerX + (i - 2) * 0.16, -0.82, 0.82),
+        z: 0.92 + i * 0.02,
+        vx: (i - 2) * 0.25,
+        vz: -0.78,
+        dmg: baseDmg,
+        pea: 'nuke',
+        splash: 105,
+        homing: true,
+        slow: 0,
+        trail: []
+      });
+    }
+    showToast('🌽 三體加農炮！5 連發追尾玉米核彈鎖定目標！');
+  }
+  // 特技 4：極寒冰凍（全場殭屍停止前進 N 秒，預設 3 秒）
+  else if (idx === 3){
+    G.skillCdLeft[3] = CFG.skillCds[3];
+    pulseSkillButtons(3);
+    SFX.freeze();
+    const sec = CFG.freezeSec;
+    G.freezeUntil = Math.max(G.freezeUntil, G.time + sec);
+    for (let i = 0; i < 36; i++){
+      G.particles.push({
+        x: rand(0, CW), y: rand(CH * 0.15, CH * 0.88),
+        vx: rand(-35, 35), vy: rand(35, 105),
+        r: rand(2.5, 6.5), col: i % 2 ? '#caf0f8' : '#72efdd',
+        life: rand(0.9, 1.8), maxLife: 1.8, kind:'snow'
+      });
+    }
+    G.enemies.forEach(e => {
+      const p = project(e.nx, e.z);
+      spawnParticles(p.x, p.y, '#90e0ef', 8, 95);
+    });
+    showToast(`❄️ 極寒冰凍！全體敵軍凍結停止前進 ${sec} 秒！`);
+  }
+
+  updateHudDom();
+  updateSkillDom();
+}
+
+/* ==================== 9. 視覺特效輔助 ==================== */
+function spawnParticles(x, y, col, n, spd){
+  const cap = G.particles.length > 260 ? Math.min(n, 4) : n;
+  for (let i = 0; i < cap; i++){
+    const a = rand(0, Math.PI * 2);
+    const v = rand(spd * 0.3, spd);
+    G.particles.push({
+      x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20,
+      r: rand(2.5, 6), col, life: rand(0.28, 0.58), maxLife: 0.58, kind:'dot'
+    });
+  }
+}
+
+function spawnExplosion(x, y, radius, colOuter, colInner){
+  G.particles.push({
+    x, y, vx:0, vy:0, r: radius, col: colOuter, col2: colInner || '#fff3b0',
+    life: 0.52, maxLife: 0.52, kind:'ring'
+  });
+  spawnParticles(x, y, colInner || '#ffe066', 16, radius * 2.2);
+}
+
+function spawnGroundCrack(nx, z){
+  const segs = [];
+  for (let i = 0; i < 6; i++){
+    const ang = (i / 6) * Math.PI * 2 + rand(-0.25, 0.25);
+    segs.push({ ang, len: rand(28, 66) });
+  }
+  G.cracks.push({ nx, z, segs, life: 2.2, maxLife: 2.2 });
+}
+
+function addFloatText(x, y, text, color, size){
+  if (G.floats.length > 35) G.floats.shift();
+  G.floats.push({ x, y, text, color: color || '#fff', size: size || 14, life: 1.05, maxLife: 1.05 });
+}
+
+/* ==================== 10. 戰鬥模擬與物理更新 ==================== */
+function damageEnemy(e, dmg, floatCol){
+  if (!e || e.hp <= 0) return;
+  e.hp -= dmg;
+  e.hitFlash = 0.1;
+  if (e.kind === 'zombie' && e.defId === 'newspaper' && !e.enraged && e.hp < e.maxHp * 0.55){
+    e.enraged = true;
+    e.speed *= 1.65;
+    const p = project(e.nx, e.z);
+    addFloatText(p.x, p.y - 30, '💢 報紙撕碎暴怒！', '#ff8787', 12);
+  }
+  if (e.hp <= 0){
+    const p = project(e.nx, e.z);
+    G.kills++;
+    if (e.kind === 'demon'){
+      spawnExplosion(p.x, p.y, 85, '#cc5de8', '#ffe066');
+      addRandomPlants(e.rewardPlants || 5, null);
+      G.sun += 80; G.gold += 120;
+      addFloatText(p.x, p.y - 18, `👹 魔門擊破！+${e.rewardPlants} 三體增援`, '#ffe066', 15);
+      SFX.fuse();
+    } else if (e.kind === 'boss'){
+      spawnExplosion(p.x, p.y, 150, '#ff4f5e', '#ffe066');
+      spawnGroundCrack(e.nx, e.z);
+      G.shake = 24;
+      G.sun += 300; G.gold += 500;
+      SFX.win();
+      triggerEndModal(true, `成功擊潰【${e.name}】！三體植物大軍大獲全勝！`);
+    } else {
+      spawnParticles(p.x, p.y, '#94d82d', e.scale > 1.3 ? 16 : 8, 120);
+      G.sun += e.scale > 1.3 ? 35 : 8;
+      G.gold += e.scale > 1.3 ? 60 : 12;
+    }
+  }
+}
+
+function fireArmyVolley(){
+  const total = getTotalPlants();
+  if (total <= 0) return;
+  G.recoil = 1.0;
+  SFX.shoot();
+
+  // 依照現有各兵種比例產出視覺精簡但總火力 100% 真實的彈幕（999 株同樣順暢 60fps）
+  const activeTypes = PLANT_DEFS.filter(p => (G.squad[p.id] || 0) > 0);
+  const maxProjectiles = Math.min(18, Math.max(2, Math.ceil(Math.sqrt(total) * 1.45)));
+  const scaleFactor = total / maxProjectiles;
+
+  for (let i = 0; i < maxProjectiles; i++){
+    // 按兵種人數加權抽選本發子彈的植物種類
+    let r = Math.random() * total;
+    let chosen = activeTypes[0];
+    for (let k = 0; k < activeTypes.length; k++){
+      r -= G.squad[activeTypes[k].id];
+      if (r <= 0){ chosen = activeTypes[k]; break; }
+    }
+    const st = getPlantUnitStats(chosen.id);
+    const dmg = Math.max(1, Math.round(st.atk * scaleFactor));
+    const spreadNx = clamp(G.playerX + rand(-0.22, 0.22) * Math.min(1, 0.35 + total / 35), -0.86, 0.86);
+    G.bullets.push({
+      nx: spreadNx,
+      z: 0.93 - rand(0, 0.03),
+      vx: 0,
+      vz: chosen.pea === 'melon' ? -0.78 : -1.08,
+      dmg,
+      pea: chosen.pea,
+      splash: chosen.splash,
+      homing: chosen.homing,
+      slow: chosen.slow,
+      trail: []
+    });
+  }
+}
+
+function triggerEndModal(isWin, reasonText){
+  G.state = isWin ? 'win' : 'lose';
+  byId('endTitle').textContent = isWin
+    ? (G.stage >= 5 ? '🏆 全五關稱霸！三體傳說！' : `🎉 關卡 1-${G.stage} 突破成功！`)
+    : '💀 防線失守！植物軍團戰敗';
+  byId('endDesc').textContent = reasonText;
+  byId('endStats').innerHTML =
+    `<span class="chip">🌱 存活植物：${getTotalPlants()}</span>` +
+    `<span class="chip">🧟 擊殺數：${G.kills}</span>` +
+    `<span class="chip">☀️ 陽光：${G.sun}</span>` +
+    `<span class="chip">🪙 金幣：${G.gold}</span>`;
+  const pBtn = byId('endPrimaryBtn');
+  if (isWin && G.stage < 5){
+    pBtn.textContent = `▶ 挑戰關卡 1-${G.stage + 1}`;
+    pBtn.hidden = false;
+  } else if (isWin){
+    pBtn.textContent = '🔄 從關卡 1-1 重新稱霸';
+    pBtn.hidden = false;
+  } else {
+    pBtn.hidden = true;
+  }
+  byId('endModal').hidden = false;
+}
+
+function updateGame(rawDt){
+  if (toastTimer > 0){
+    toastTimer -= rawDt;
+    if (toastTimer <= 0) byId('toastBar').classList.remove('show');
+  }
+  if (!G || G.state !== 'playing') return;
+
+  const dt = Math.min(0.05, rawDt) * gameSpeed;
+  G.time += dt;
+  G.roadScroll = (G.roadScroll + dt * 1.45) % 1;
+  G.recoil = Math.max(0, G.recoil - dt * 6);
+  G.shake = Math.max(0, G.shake - dt * 32);
+
+  // 1. PC 鍵盤移動與平滑插值
+  const moveDir = (keysDown.right ? 1 : 0) - (keysDown.left ? 1 : 0);
+  if (moveDir !== 0){
+    G.targetX = clamp(G.targetX + moveDir * dt * 1.65, -0.82, 0.82);
+  }
+  G.playerX += (G.targetX - G.playerX) * Math.min(1, dt * 18);
+
+  // 2. 移動隨機獲得三體植物充能
+  const movedDist = Math.abs(G.playerX - G.lastPlayerX);
+  G.lastPlayerX = G.playerX;
+  if (movedDist > 0.001){
+    G.moveCharge += movedDist * 0.42;
+    if (G.moveCharge >= 1){
+      G.moveCharge -= 1;
+      const res = addRandomPlants(1, null);
+      if (res.added > 0 && res.pickedId){
+        const pName = PLANT_MAP[res.pickedId].name;
+        const pp = project(G.playerX, 0.94);
+        SFX.fuse();
+        addFloatText(pp.x, pp.y - 44, `+1 ${pName}（移動三體）`, '#80ff9b', 13.5);
+        spawnParticles(pp.x, pp.y - 10, PLANT_MAP[res.pickedId].color, 10, 110);
+      }
+    }
+  }
+
+  // 3. 冷卻更新
+  for (let i = 0; i < 5; i++){
+    if (G.skillCdLeft[i] > 0) G.skillCdLeft[i] = Math.max(0, G.skillCdLeft[i] - dt);
+  }
+
+  // 4. 關卡進度與生成
+  if (!G.bossSpawned){
+    G.progress = Math.min(100, (G.time / G.duration) * 100);
+    if (G.progress >= 100){
+      spawnStageBoss();
+    }
+  }
+  G.gateTimer -= dt;
+  if (G.gateTimer <= 0){
+    spawnGateRow();
+    G.gateTimer = rand(4.2, 5.4);
+  }
+  G.waveTimer -= dt;
+  if (G.waveTimer <= 0){
+    spawnZombieWave();
+    G.waveTimer = Math.max(1.5, 3.1 - G.stage * 0.25);
+  }
+  G.crateTimer -= dt;
+  if (G.crateTimer <= 0){
+    spawnMysteryCrate();
+    G.crateTimer = rand(6.2, 8.8);
+  }
+  G.demonTimer -= dt;
+  if (G.demonTimer <= 0 && !G.bossSpawned){
+    spawnDemonGate();
+    G.demonTimer = rand(11.5, 15.0);
+  }
+
+  // 5. 自動開火（依全局射速＋向日葵暴走加成）
+  const rapidMult = (G.time < G.rapidUntil) ? 2.2 : 1.0;
+  const avgRate = 1.95 * (CFG.plantSpeedPct / 100) * rapidMult;
+  G.fireTimer -= dt;
+  if (G.fireTimer <= 0){
+    fireArmyVolley();
+    G.fireTimer = Math.max(0.09, 1 / Math.max(0.3, avgRate));
+  }
+
+  // 6. 更新光門（含動態寬度滑動）
+  for (let i = G.gates.length - 1; i >= 0; i--){
+    const g = G.gates[i];
+    g.z += g.speed * dt;
+    if (g.left.hitFlash > 0) g.left.hitFlash -= dt;
+    if (g.right.hitFlash > 0) g.right.hitFlash -= dt;
+    if (CFG.dynWidth){
+      g.splitCd -= dt;
+      if (g.splitCd <= 0){
+        g.splitTarget = rand(-0.42, 0.42);
+        g.splitCd = rand(0.55, 1.35);
+      }
+      g.splitX += (g.splitTarget - g.splitX) * Math.min(1, dt * g.splitSpeed * 3.2);
+    } else {
+      g.splitX = 0;
+    }
+    if (!g.passed && g.z >= 0.94){
+      g.passed = true;
+      const chosen = (G.playerX < g.splitX) ? g.left : g.right;
+      applyGateEffect(chosen);
+    }
+    if (g.z > 1.08) G.gates.splice(i, 1);
+  }
+
+  // 7. 更新黃金三體寶箱
+  for (let i = G.crates.length - 1; i >= 0; i--){
+    const c = G.crates[i];
+    c.z += c.speed * dt;
+    c.bob += dt * 5;
+    if (c.hitFlash > 0) c.hitFlash -= dt;
+    if (c.hp <= 0){
+      const p = project(c.nx, c.z);
+      const gain = randInt(2, 4);
+      const res = addRandomPlants(gain, null);
+      G.sun += 50; G.gold += 40;
+      SFX.fuse();
+      spawnParticles(p.x, p.y, '#ffe066', 16, 150);
+      addFloatText(p.x, p.y - 16, `🎁 三體寶箱！+${gain} ${PLANT_MAP[res.pickedId || 'tri_pea'].name}`, '#ffe066', 14);
+      G.crates.splice(i, 1);
+      continue;
+    }
+    if (c.z >= 0.95 && Math.abs(c.nx - G.playerX) < 0.24){
+      const p = project(c.nx, c.z);
+      addRandomPlants(1, null);
+      G.sun += 30;
+      SFX.gateGood();
+      addFloatText(p.x, p.y - 16, '🎁 拾取三體寶箱 +1', '#ffe066', 14);
+      G.crates.splice(i, 1);
+      continue;
+    }
+    if (c.z > 1.08) G.crates.splice(i, 1);
+  }
+
+  // 8. 更新子彈（含香蒲＆核彈真實追尾）
+  for (let i = G.bullets.length - 1; i >= 0; i--){
+    const b = G.bullets[i];
+    if (b.homing && G.enemies.length > 0){
+      // 追蹤最近或血量最高的前方敵人
+      let best = null, bestScore = -1e9;
+      for (let k = 0; k < G.enemies.length; k++){
+        const e = G.enemies[k];
+        if (e.hp <= 0 || e.z > b.z + 0.05) continue;
+        const sc = (e.kind === 'boss' ? 500 : 0) + e.z * 200 - Math.abs(e.nx - b.nx) * 80;
+        if (sc > bestScore){ bestScore = sc; best = e; }
+      }
+      if (best){
+        const dx = best.nx - b.nx;
+        const dz = best.z - b.z;
+        const dist = Math.hypot(dx, dz) || 0.001;
+        const spd = Math.hypot(b.vx, b.vz) || 0.95;
+        const turn = b.pea === 'nuke' ? 7.5 : 9.5;
+        b.vx += ((dx / dist) * spd - b.vx) * Math.min(1, dt * turn);
+        b.vz += ((dz / dist) * spd - b.vz) * Math.min(1, dt * turn);
+      }
+    }
+    b.nx += b.vx * dt;
+    b.z += b.vz * dt;
+
+    if (b.pea === 'nuke' || b.pea === 'homing' || b.pea === 'fire'){
+      const p = project(b.nx, b.z);
+      b.trail.push({ x:p.x, y:p.y });
+      if (b.trail.length > 7) b.trail.shift();
+    }
+
+    if (b.z < 0.01 || b.z > 1.12 || Math.abs(b.nx) > 1.25){
+      G.bullets.splice(i, 1);
+      continue;
+    }
+
+    let consumed = false;
+
+    // 命中敵人（殭屍／魔門／魔王）
+    for (let k = G.enemies.length - 1; k >= 0; k--){
+      const e = G.enemies[k];
+      if (e.hp <= 0) continue;
+      const hitW = 0.14 * e.scale;
+      const hitZ = 0.055 * Math.min(1.8, e.scale);
+      if (Math.abs(b.z - e.z) < hitZ && Math.abs(b.nx - e.nx) < hitW){
+        const p = project(e.nx, e.z);
+        if (b.pea === 'nuke'){
+          spawnExplosion(p.x, p.y, 115, '#ff6b35', '#ffe066');
+          spawnGroundCrack(e.nx, e.z);
+          G.shake = Math.max(G.shake, 13);
+          SFX.boom();
+        } else if (b.splash > 0){
+          spawnExplosion(p.x, p.y, b.splash * 0.85, b.pea === 'melon' ? '#48bfe3' : '#ff922b', '#fff3b0');
+          SFX.hit();
+        } else {
+          spawnParticles(p.x, p.y, b.pea === 'ice' ? '#72efdd' : '#a9e34b', 3, 65);
+          SFX.hit();
+        }
+
+        if (b.splash > 0){
+          const splashN = b.splash / 210;
+          G.enemies.forEach(other => {
+            if (other.hp <= 0) return;
+            if (Math.hypot(other.nx - e.nx, (other.z - e.z) * 1.4) < splashN){
+              if (b.slow > 0) other.slowUntil = Math.max(other.slowUntil, G.time + 2.4);
+              damageEnemy(other, b.dmg);
+            }
+          });
+        } else {
+          if (b.slow > 0) e.slowUntil = Math.max(e.slowUntil, G.time + 2.2);
+          damageEnemy(e, b.dmg);
+        }
+        consumed = true;
+        break;
+      }
+    }
+    if (consumed){ G.bullets.splice(i, 1); continue; }
+
+    // 命中寶箱
+    for (let k = G.crates.length - 1; k >= 0; k--){
+      const c = G.crates[k];
+      if (Math.abs(b.z - c.z) < 0.055 && Math.abs(b.nx - c.nx) < 0.14){
+        c.hp -= b.dmg;
+        c.hitFlash = 0.1;
+        const p = project(c.nx, c.z);
+        spawnParticles(p.x, p.y, '#ffe066', 4, 80);
+        consumed = true;
+        break;
+      }
+    }
+    if (consumed){ G.bullets.splice(i, 1); continue; }
+
+    // 命中光門（精準對應動態寬度 splitX）
+    for (let k = 0; k < G.gates.length; k++){
+      const g = G.gates[k];
+      if (g.passed) continue;
+      if (Math.abs(b.z - g.z) < 0.036 && b.nx >= -1 && b.nx <= 1){
+        const half = (b.nx < g.splitX) ? g.left : g.right;
+        const p = project(b.nx, g.z);
+        const pierced = damageGateHalf(half, b.dmg, p.x, p.y);
+        if (!pierced){ consumed = true; break; }
+      }
+    }
+    if (consumed) G.bullets.splice(i, 1);
+  }
+
+  // 9. 更新堅果保齡球（特技 5：斜向彈射、撞飛殭屍與重創魔王）
+  for (let i = G.bowlingBalls.length - 1; i >= 0; i--){
+    const ball = G.bowlingBalls[i];
+    ball.nx += ball.vx * dt;
+    ball.z += ball.vz * dt;
+    ball.rot += dt * 16;
+
+    // 撞擊公路左右護欄反彈
+    if (ball.nx < -0.92){ ball.nx = -0.92; ball.vx = Math.abs(ball.vx); SFX.bowl(); }
+    if (ball.nx > 0.92){ ball.nx = 0.92; ball.vx = -Math.abs(ball.vx); SFX.bowl(); }
+
+    for (let k = G.enemies.length - 1; k >= 0; k--){
+      const e = G.enemies[k];
+      if (e.hp <= 0 || ball.hitSet.has(e)) continue;
+      const hitW = 0.18 * Math.min(1.7, e.scale);
+      if (Math.abs(ball.z - e.z) < 0.075 && Math.abs(ball.nx - e.nx) < hitW){
+        ball.hitSet.add(e);
+        damageEnemy(e, ball.dmg);
+        const p = project(e.nx, e.z);
+        spawnExplosion(p.x, p.y, 58, '#d9a05f', '#fff3b0');
+        addFloatText(p.x, p.y - 22, `🎳 -${ball.dmg}`, '#ffd8a8', 14);
+        G.shake = Math.max(G.shake, 6);
+        SFX.bowl();
+        // 斜向彈射換方向
+        ball.vx = (ball.nx >= e.nx ? 1 : -1) * rand(0.55, 1.05);
+        ball.bounces--;
+        if (ball.bounces <= 0) break;
+      }
+    }
+    if (ball.bounces <= 0 || ball.z < 0.01){
+      G.bowlingBalls.splice(i, 1);
+    }
+  }
+
+  // 10. 更新敵人前進（特技 4 極寒冰凍期間完全停止前進！）
+  const isFrozen = G.time < G.freezeUntil;
+  let maxEnemyZ = 0;
+  for (let i = G.enemies.length - 1; i >= 0; i--){
+    const e = G.enemies[i];
+    if (e.hp <= 0){ G.enemies.splice(i, 1); continue; }
+    if (e.hitFlash > 0) e.hitFlash -= dt;
+    if (e.slamAnim > 0) e.slamAnim = Math.max(0, e.slamAnim - dt * 2.5);
+
+    if (!isFrozen){
+      const slowMult = (G.time < e.slowUntil) ? 0.55 : 1.0;
+      e.z += e.speed * slowMult * dt;
+      e.phase += dt * (e.enraged ? 11 : 6.5) * slowMult;
+
+      // 巨人與魔王重砸地面動作＋震動衝擊波
+      if (e.kind === 'boss' || (e.kind === 'zombie' && ZOMBIE_MAP[e.defId]?.giant)){
+        e.slamTimer -= dt;
+        if (e.slamTimer <= 0){
+          e.slamAnim = 1.0;
+          e.slamTimer = e.kind === 'boss' ? 3.4 : 4.2;
+          G.shake = Math.max(G.shake, e.kind === 'boss' ? 8 : 4.5);
+          const p = project(e.nx, e.z);
+          spawnExplosion(p.x, p.y + 12, e.kind === 'boss' ? 85 : 50, '#ff922b', '#ffd8a8');
+        }
+      }
+      // 魔王偶爾召喚小弟
+      if (e.kind === 'boss'){
+        e.summonTimer -= dt;
+        if (e.summonTimer <= 0){
+          e.summonTimer = 6.2;
+          const sid = G.stage >= 4 ? 'football' : 'cone';
+          const sd = ZOMBIE_MAP[sid];
+          const shp = computeEnemyMaxHp('zombie', sid, 1 + G.stage * 0.2);
+          [-0.45, 0.45].forEach(ox => {
+            G.enemies.push({
+              kind:'zombie', defId:sid, name:sd.name,
+              nx: clamp(e.nx + ox, -0.78, 0.78), z: Math.min(0.82, e.z + 0.04),
+              hp:shp, maxHp:shp, speed:sd.speed, scale:sd.scale,
+              hitFlash:0, slowUntil:0, enraged:false, slamTimer:4, slamAnim:0, phase:rand(0,6)
+            });
+          });
+        }
+      }
+    }
+
+    if (e.z > maxEnemyZ) maxEnemyZ = e.z;
+
+    // 規則 2：當任何殭屍抵達畫面底端警戒線，植物立即失敗！
+    if (e.z >= 1.02){
+      SFX.lose();
+      G.shake = 18;
+      triggerEndModal(false, `防線遭到【${e.name}】突破畫面底端警戒線！請強化火力或善用冰凍與保齡球阻敵！`);
+      return;
+    }
+  }
+
+  // 底端危險警報（進入最後 22% 區域閃紅光）
+  G.dangerLevel = maxEnemyZ > 0.78 ? clamp((maxEnemyZ - 0.78) / 0.24, 0, 1) : 0;
+  if (G.dangerLevel > 0.35 && !isFrozen) SFX.warn();
+
+  // 軍團人數歸零且無飛行中保齡球時失敗
+  if (getTotalPlants() <= 0 && G.bowlingBalls.length === 0){
+    SFX.lose();
+    triggerEndModal(false, '所有三體植物已耗盡！請避開紅色減分門與紫色除法門。');
+    return;
+  }
+
+  // 11. 粒子、裂縫、聖光柱、浮空文字更新
+  for (let i = G.particles.length - 1; i >= 0; i--){
+    const pt = G.particles[i];
+    pt.life -= dt;
+    pt.x += pt.vx * dt;
+    pt.y += pt.vy * dt;
+    if (pt.kind === 'dot') pt.vy += 240 * dt;
+    if (pt.life <= 0) G.particles.splice(i, 1);
+  }
+  for (let i = G.cracks.length - 1; i >= 0; i--){
+    G.cracks[i].life -= dt;
+    if (G.cracks[i].life <= 0) G.cracks.splice(i, 1);
+  }
+  for (let i = G.beams.length - 1; i >= 0; i--){
+    G.beams[i].life -= dt;
+    if (G.beams[i].life <= 0) G.beams.splice(i, 1);
+  }
+  for (let i = G.floats.length - 1; i >= 0; i--){
+    const f = G.floats[i];
+    f.life -= dt;
+    f.y -= 42 * dt;
+    if (f.life <= 0) G.floats.splice(i, 1);
+  }
+}
+
+/* ==================== 11. 高精緻度 3D 偽透視與立體角色繪製引擎 ==================== */
+function drawRoadAndScenery(){
+  const topY = CH * HORIZON_Y_RATIO;
+  const botY = CH;
+
+  // 天空與草坪漸層
+  const skyG = ctx.createLinearGradient(0, 0, 0, topY + 20);
+  skyG.addColorStop(0, '#1e4e79');
+  skyG.addColorStop(1, '#79c2d0');
+  ctx.fillStyle = skyG;
+  ctx.fillRect(0, 0, CW, topY + 12);
+
+  // 遠方雲朵與太陽
+  ctx.fillStyle = 'rgba(255, 240, 170, 0.85)';
+  ctx.beginPath(); ctx.arc(CW * 0.82, topY * 0.45, 22, 0, Math.PI * 2); ctx.fill();
+
+  const grassG = ctx.createLinearGradient(0, topY, 0, botY);
+  grassG.addColorStop(0, '#4ea832');
+  grassG.addColorStop(0.5, '#3d8b29');
+  grassG.addColorStop(1, '#265c1b');
+  ctx.fillStyle = grassG;
+  ctx.fillRect(0, topY, CW, botY - topY);
+
+  // 捲動草地斑馬條紋與路邊小屋、柵欄、向日葵
+  const stripes = 10;
+  for (let i = 0; i < stripes; i++){
+    const z0 = ((i + G.roadScroll) / stripes);
+    const z1 = ((i + 0.5 + G.roadScroll) / stripes);
+    if (z0 > 1.05) continue;
+    const p0 = project(0, z0);
+    const p1 = project(0, Math.min(1.12, z1));
+    ctx.fillStyle = 'rgba(255,255,255,0.06)';
+    ctx.fillRect(0, p0.y, CW, Math.max(1, p1.y - p0.y));
+  }
+
+  // 公路本體梯形
+  const topL = project(-1, 0), topR = project(1, 0);
+  const botL = project(-1, 1.15), botR = project(1, 1.15);
+
+  // 白色路緣與人行道
+  ctx.fillStyle = '#c8c3b8';
+  ctx.beginPath();
+  ctx.moveTo(topL.x - 10, topL.y); ctx.lineTo(topR.x + 10, topR.y);
+  ctx.lineTo(botR.x + 28, botR.y); ctx.lineTo(botL.x - 28, botL.y);
+  ctx.closePath(); ctx.fill();
+
+  // 柏油公路
+  const roadG = ctx.createLinearGradient(0, topY, 0, botY);
+  roadG.addColorStop(0, '#495057');
+  roadG.addColorStop(0.5, '#3b4147');
+  roadG.addColorStop(1, '#2b3035');
+  ctx.fillStyle = roadG;
+  ctx.beginPath();
+  ctx.moveTo(topL.x, topL.y); ctx.lineTo(topR.x, topR.y);
+  ctx.lineTo(botR.x, botR.y); ctx.lineTo(botL.x, botL.y);
+  ctx.closePath(); ctx.fill();
+
+  // 公路中央虛線
+  ctx.fillStyle = 'rgba(255, 224, 102, 0.72)';
+  for (let i = 0; i < 8; i++){
+    const z0 = (i + G.roadScroll) / 8;
+    const z1 = Math.min(1.12, z0 + 0.055);
+    if (z0 > 1.06) continue;
+    const p0 = project(0, z0), p1 = project(0, z1);
+    const w0 = 2.5 * p0.scale, w1 = 2.5 * p1.scale;
+    ctx.beginPath();
+    ctx.moveTo(p0.x - w0, p0.y); ctx.lineTo(p0.x + w0, p0.y);
+    ctx.lineTo(p1.x + w1, p1.y); ctx.lineTo(p1.x - w1, p1.y);
+    ctx.closePath(); ctx.fill();
+  }
+
+  // 路邊白柵欄柱與向日葵裝飾
+  for (let i = 0; i < 7; i++){
+    const z = (i + G.roadScroll) / 7;
+    if (z > 1.05) continue;
+    [-1.14, 1.14].forEach(side => {
+      const p = project(side, z);
+      const s = p.scale;
+      ctx.fillStyle = '#f1f3f5';
+      ctx.strokeStyle = '#6c757d';
+      ctx.lineWidth = 1;
+      ctx.fillRect(p.x - 4 * s, p.y - 20 * s, 8 * s, 20 * s);
+      ctx.strokeRect(p.x - 4 * s, p.y - 20 * s, 8 * s, 20 * s);
+      // 路邊小向日葵
+      if (i % 2 === 0){
+        const fx = p.x + (side < 0 ? -16 * s : 16 * s);
+        const fy = p.y - 10 * s;
+        ctx.fillStyle = '#ffd43b';
+        ctx.beginPath(); ctx.arc(fx, fy, 7 * s, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#7f4f24';
+        ctx.beginPath(); ctx.arc(fx, fy, 3.5 * s, 0, Math.PI * 2); ctx.fill();
+      }
+    });
+  }
+
+  // 底端紅黃警戒線（規則 2：殭屍觸線即敗）
+  const dL = project(-1, 1.01), dR = project(1, 1.01);
+  ctx.save();
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = G.dangerLevel > 0 ? (Math.sin(G.time * 18) > 0 ? '#ff2a55' : '#ffe066') : 'rgba(255, 79, 94, 0.72)';
+  ctx.setLineDash([12, 8]);
+  ctx.beginPath(); ctx.moveTo(dL.x, dL.y); ctx.lineTo(dR.x, dR.y); ctx.stroke();
+  ctx.restore();
+}
+
+function drawGroundCracks(){
+  G.cracks.forEach(cr => {
+    const p = project(cr.nx, cr.z);
+    const alpha = clamp(cr.life / cr.maxLife, 0, 1);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = '#1b0d06';
+    ctx.lineWidth = 5 * p.scale;
+    cr.segs.forEach(s => {
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x + Math.cos(s.ang) * s.len * p.scale, p.y + Math.sin(s.ang) * s.len * 0.55 * p.scale);
+      ctx.stroke();
+    });
+    ctx.strokeStyle = '#ff922b';
+    ctx.lineWidth = 2 * p.scale;
+    cr.segs.forEach(s => {
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x + Math.cos(s.ang) * s.len * 0.85 * p.scale, p.y + Math.sin(s.ang) * s.len * 0.45 * p.scale);
+      ctx.stroke();
+    });
+    ctx.restore();
+  });
+}
+
+function drawGateRow(g){
+  const pL = project(-1, g.z);
+  const pM = project(g.splitX, g.z);
+  const pR = project(1, g.z);
+  const hPx = 56 * pM.scale;
+  const topY = pM.y - hPx;
+
+  const halves = [
+    { data: g.left,  x0: pL.x, x1: pM.x },
+    { data: g.right, x0: pM.x, x1: pR.x }
+  ];
+
+  halves.forEach(side => {
+    const d = side.data;
+    const w = Math.max(8, side.x1 - side.x0);
+    const cx = (side.x0 + side.x1) * 0.5;
+    const isPos = isGatePositive(d);
+    const isMax = (d.op === 'mul' && d.val >= 2);
+    let bgA, bgB, borderC;
+    if (d.op === 'mul'){ bgA = 'rgba(20, 155, 255, 0.82)'; bgB = 'rgba(10, 78, 170, 0.88)'; borderC = isMax ? '#ffe066' : '#74c0fc'; }
+    else if (d.op === 'add'){ bgA = 'rgba(48, 200, 76, 0.82)'; bgB = 'rgba(20, 118, 42, 0.88)'; borderC = '#8ce99a'; }
+    else if (d.op === 'div'){ bgA = 'rgba(195, 42, 165, 0.84)'; bgB = 'rgba(110, 15, 95, 0.9)'; borderC = '#f3b0ff'; }
+    else { bgA = 'rgba(235, 58, 68, 0.84)'; bgB = 'rgba(145, 18, 28, 0.9)'; borderC = '#ffa8a8'; }
+
+    const grad = ctx.createLinearGradient(0, topY, 0, pM.y);
+    grad.addColorStop(0, d.hitFlash > 0 ? 'rgba(255,255,255,0.92)' : bgA);
+    grad.addColorStop(1, bgB);
+    ctx.fillStyle = grad;
+    ctx.fillRect(side.x0 + 2, topY, Math.max(2, w - 4), hPx);
+    ctx.strokeStyle = borderC;
+    ctx.lineWidth = Math.max(1.5, 2.5 * pM.scale);
+    ctx.strokeRect(side.x0 + 2, topY, Math.max(2, w - 4), hPx);
+
+    // 升級進度條（可射擊門）
+    if (!d.fixed){
+      const th = (d.op === 'add' || d.op === 'sub') ? CFG.addDmgThreshold : CFG.mulDmgThreshold;
+      const pct = isMax ? 1 : clamp(d.dmgAcc / Math.max(1, th), 0, 1);
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.fillRect(side.x0 + 6, pM.y - 8 * pM.scale, Math.max(2, w - 12), 5 * pM.scale);
+      ctx.fillStyle = isMax ? '#ffe066' : '#72efdd';
+      ctx.fillRect(side.x0 + 6, pM.y - 8 * pM.scale, Math.max(0, (w - 12) * pct), 5 * pM.scale);
+    }
+
+    // 主數字文字
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const fontSize = Math.max(11, Math.min(w * 0.44, 28 * pM.scale));
+    ctx.font = `900 ${fontSize}px "Noto Sans TC", sans-serif`;
+    ctx.lineWidth = Math.max(2, 3.5 * pM.scale);
+    ctx.strokeStyle = 'rgba(0,0,0,0.78)';
+    const txt = gateText(d);
+    ctx.strokeText(txt, cx, topY + hPx * 0.48);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(txt, cx, topY + hPx * 0.48);
+
+    // 狀態小標：🔒 鎖定 / 👑 MAX 上限 / 三體提示
+    const subSize = Math.max(8, Math.min(w * 0.16, 10.5 * pM.scale));
+    ctx.font = `800 ${subSize}px "Noto Sans TC", sans-serif`;
+    let tag = '';
+    if (d.fixed) tag = '🔒 固定鎖定';
+    else if (isMax) tag = '👑 MAX 上限';
+    else if (isPos) tag = '🔫 射擊升級';
+    else tag = d.op === 'div' ? '🔫 破盾轉×2' : '🔫 射擊翻綠';
+    ctx.fillStyle = isMax ? '#ffe066' : '#f8f9fa';
+    ctx.strokeText(tag, cx, topY + hPx * 0.18);
+    ctx.fillText(tag, cx, topY + hPx * 0.18);
+    ctx.restore();
+  });
+
+  // 三根立體邊柱（左、中動態分隔、右）
+  [pL.x, pM.x, pR.x].forEach(px => {
+    const pw = 6 * pM.scale;
+    ctx.fillStyle = '#adb5bd';
+    ctx.strokeStyle = '#212529';
+    ctx.lineWidth = 1.2;
+    ctx.fillRect(px - pw * 0.5, topY - 4 * pM.scale, pw, hPx + 6 * pM.scale);
+    ctx.strokeRect(px - pw * 0.5, topY - 4 * pM.scale, pw, hPx + 6 * pM.scale);
+  });
+}
+
+function drawCrate(c){
+  const p = project(c.nx, c.z);
+  const s = 30 * p.scale;
+  const y = p.y - s * 0.55 + Math.sin(c.bob) * 3 * p.scale;
+  ctx.save();
+  ctx.translate(p.x, y);
+  // 黃金發光光暈
+  ctx.fillStyle = 'rgba(255, 212, 59, 0.28)';
+  ctx.beginPath(); ctx.arc(0, 0, s * 0.85, 0, Math.PI * 2); ctx.fill();
+  // 箱體
+  ctx.fillStyle = c.hitFlash > 0 ? '#ffffff' : '#f59f00';
+  ctx.strokeStyle = '#5c3400';
+  ctx.lineWidth = Math.max(1.5, 2.2 * p.scale);
+  ctx.fillRect(-s * 0.5, -s * 0.5, s, s);
+  ctx.strokeRect(-s * 0.5, -s * 0.5, s, s);
+  ctx.fillStyle = '#fff3b0';
+  ctx.font = `900 ${Math.max(12, s * 0.65)}px sans-serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('?', 0, 1);
+  // 血條
+  ctx.fillStyle = 'rgba(0,0,0,0.6)';
+  ctx.fillRect(-s * 0.55, -s * 0.78, s * 1.1, 5 * p.scale);
+  ctx.fillStyle = '#ffe066';
+  ctx.fillRect(-s * 0.55, -s * 0.78, s * 1.1 * clamp(c.hp / c.maxHp, 0, 1), 5 * p.scale);
+  ctx.restore();
+}
+
+function drawStylizedPlant(pid, x, y, sc, recoilAmt){
+  const def = PLANT_MAP[pid] || PLANT_DEFS[0];
+  const r = 13.5 * sc;
+  const rx = 1 + recoilAmt * 0.14;
+  const ry = 1 - recoilAmt * 0.10;
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(rx, ry);
+
+  // 陰影
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.beginPath(); ctx.ellipse(0, r * 0.45, r * 0.95, r * 0.35, 0, 0, Math.PI * 2); ctx.fill();
+
+  if (pid === 'tri_nut'){
+    // 三體高堅果：立體三層鐵箍巨盾
+    ctx.fillStyle = def.color;
+    ctx.strokeStyle = '#3d220a';
+    ctx.lineWidth = Math.max(1.4, 2 * sc);
+    ctx.beginPath(); ctx.ellipse(0, -r * 0.35, r * 0.88, r * 1.15, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // 鐵箍甲帶
+    ctx.fillStyle = '#8d99ae';
+    ctx.fillRect(-r * 0.85, -r * 0.18, r * 1.7, r * 0.28);
+    ctx.strokeRect(-r * 0.85, -r * 0.18, r * 1.7, r * 0.28);
+    // 堅毅雙眼
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(-r * 0.28, -r * 0.62, r * 0.2, 0, Math.PI * 2); ctx.arc(r * 0.28, -r * 0.62, r * 0.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#111';
+    ctx.beginPath(); ctx.arc(-r * 0.26, -r * 0.64, r * 0.09, 0, Math.PI * 2); ctx.arc(r * 0.30, -r * 0.64, r * 0.09, 0, Math.PI * 2); ctx.fill();
+  } else {
+    // 底部綠葉＋三頭融合造型
+    ctx.fillStyle = '#2b8a3e';
+    ctx.beginPath(); ctx.ellipse(0, r * 0.25, r * 0.95, r * 0.36, 0, 0, Math.PI * 2); ctx.fill();
+
+    const heads = [
+      { ox: -r * 0.56, oy: -r * 0.32, hr: r * 0.52 },
+      { ox:  r * 0.56, oy: -r * 0.32, hr: r * 0.52 },
+      { ox:  0,        oy: -r * 0.72, hr: r * 0.64 }
+    ];
+    heads.forEach(h => {
+      // 莖
+      ctx.strokeStyle = '#2f9e44';
+      ctx.lineWidth = Math.max(1.5, 2.5 * sc);
+      ctx.beginPath(); ctx.moveTo(0, r * 0.2); ctx.lineTo(h.ox, h.oy); ctx.stroke();
+      // 頭球
+      ctx.fillStyle = def.color;
+      ctx.strokeStyle = '#132a13';
+      ctx.lineWidth = Math.max(1.2, 1.8 * sc);
+      ctx.beginPath(); ctx.arc(h.ox, h.oy, h.hr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // 高光
+      ctx.fillStyle = def.accent;
+      ctx.globalAlpha = 0.55;
+      ctx.beginPath(); ctx.arc(h.ox - h.hr * 0.3, h.oy - h.hr * 0.3, h.hr * 0.32, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+      // 向前砲口
+      ctx.fillStyle = '#112a16';
+      ctx.beginPath(); ctx.ellipse(h.ox, h.oy - h.hr * 0.78, h.hr * 0.32, h.hr * 0.22, 0, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // 專屬配件特色
+    if (pid === 'tri_ice'){
+      ctx.fillStyle = '#caf0f8';
+      ctx.beginPath(); ctx.moveTo(-r*0.25, -r*1.25); ctx.lineTo(0, -r*1.65); ctx.lineTo(r*0.25, -r*1.25); ctx.closePath(); ctx.fill();
+    } else if (pid === 'tri_fire'){
+      ctx.fillStyle = '#ffe066';
+      ctx.beginPath(); ctx.arc(0, -r*1.32, r*0.32, 0, Math.PI*2); ctx.fill();
+    } else if (pid === 'tri_cat'){
+      ctx.fillStyle = '#ff85c0';
+      ctx.beginPath(); ctx.moveTo(-r*0.45, -r*1.1); ctx.lineTo(-r*0.32, -r*1.55); ctx.lineTo(-r*0.05, -r*1.22); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo( r*0.45, -r*1.1); ctx.lineTo( r*0.32, -r*1.55); ctx.lineTo( r*0.05, -r*1.22); ctx.closePath(); ctx.fill();
+    } else if (pid === 'tri_sun'){
+      ctx.strokeStyle = '#ffe066';
+      ctx.lineWidth = 2 * sc;
+      ctx.beginPath(); ctx.arc(0, -r*0.72, r*0.82, 0, Math.PI*2); ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+function drawPlayerArmy(){
+  const total = getTotalPlants();
+  const base = project(G.playerX, 0.94);
+
+  // 腳下「移動隨機三體充能環」
+  ctx.save();
+  ctx.translate(base.x, base.y + 8);
+  const ringR = Math.min(88, 34 + Math.sqrt(total) * 4.5);
+  ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+  ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.ellipse(0, 0, ringR, ringR * 0.36, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = G.time < G.rapidUntil ? '#ffe066' : '#52e060';
+  ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.ellipse(0, 0, ringR, ringR * 0.36, 0, -Math.PI/2, -Math.PI/2 + Math.PI * 2 * clamp(G.moveCharge, 0, 1)); ctx.stroke();
+  ctx.restore();
+
+  // 代表編隊渲染（最多繪製 36 個清晰代表角色，堅果自動排列在最前排護陣！）
+  const visCount = Math.min(total, 36);
+  const slots = [];
+  if (visCount > 0){
+    const active = PLANT_DEFS.filter(p => (G.squad[p.id] || 0) > 0);
+    // 先把堅果排前面
+    const nutShare = Math.min(visCount, Math.round((G.squad.tri_nut / Math.max(1, total)) * visCount));
+    for (let i = 0; i < nutShare; i++) slots.push('tri_nut');
+    while (slots.length < visCount){
+      const nonNuts = active.filter(p => p.id !== 'tri_nut');
+      const pool = nonNuts.length > 0 ? nonNuts : active;
+      slots.push(pool[slots.length % pool.length].id);
+    }
+  }
+
+  for (let i = 0; i < slots.length; i++){
+    const row = Math.floor(i / 6);
+    const col = i % 6;
+    const colsInRow = Math.min(6, slots.length - row * 6);
+    const ox = (col - (colsInRow - 1) * 0.5) * 20;
+    const oy = (row - 1.2) * 14;
+    const px = clamp(base.x + ox, 26, CW - 26);
+    const py = base.y + oy;
+    drawStylizedPlant(slots[i], px, py, 0.92, G.recoil);
+  }
+
+  // 軍團總數綠色圓徽章
+  ctx.save();
+  const bx = base.x, by = base.y - 42;
+  ctx.fillStyle = '#2b8a3e';
+  ctx.strokeStyle = '#ffe066';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(bx, by, 19, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '900 14px "Noto Sans TC", sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(String(total), bx, by + 1);
+  ctx.restore();
+}
+
+function drawEnemy(e){
+  const p = project(e.nx, e.z);
+  const sc = p.scale * e.scale;
+  const isFrozen = G.time < G.freezeUntil;
+  const isSlow = G.time < e.slowUntil;
+  const bob = isFrozen ? 0 : Math.abs(Math.sin(e.phase)) * 4 * sc;
+  const slamOff = e.slamAnim > 0 ? Math.sin(e.slamAnim * Math.PI) * 16 * sc : 0;
+
+  ctx.save();
+  ctx.translate(p.x, p.y - bob - slamOff);
+
+  if (e.kind === 'demon'){
+    // 巨型殭屍魔門（仿照 8598.jpg 綠色尖刺鬼門造型）
+    const w = 44 * sc, h = 50 * sc;
+    ctx.fillStyle = e.hitFlash > 0 ? '#ffffff' : '#2f9e44';
+    ctx.strokeStyle = '#143318';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.6, 0); ctx.lineTo(-w * 0.72, -h * 0.55); ctx.lineTo(-w * 0.45, -h);
+    ctx.lineTo(w * 0.45, -h); ctx.lineTo(w * 0.72, -h * 0.55); ctx.lineTo(w * 0.6, 0);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // 鬼臉門框
+    ctx.fillStyle = '#495057';
+    ctx.fillRect(-w * 0.42, -h * 0.74, w * 0.84, h * 0.74);
+    ctx.fillStyle = '#7048e8';
+    ctx.beginPath(); ctx.arc(0, -h * 0.42, w * 0.34, 0, Math.PI * 2); ctx.fill();
+    // 紅眼與獠牙大口
+    ctx.fillStyle = '#ff2a55';
+    ctx.beginPath(); ctx.arc(-w * 0.14, -h * 0.48, w * 0.08, 0, Math.PI * 2); ctx.arc(w * 0.14, -h * 0.48, w * 0.08, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#2b050a';
+    ctx.fillRect(-w * 0.22, -h * 0.32, w * 0.44, h * 0.20);
+    ctx.fillStyle = '#fff';
+    ctx.font = `900 ${Math.max(12, 16 * sc)}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.strokeStyle = '#000'; ctx.lineWidth = 3;
+    const hpTxt = String(Math.max(0, Math.ceil(e.hp)));
+    ctx.strokeText(hpTxt, 0, -h * 0.86);
+    ctx.fillText(hpTxt, 0, -h * 0.86);
+  } else {
+    const isBoss = e.kind === 'boss';
+    const bdef = isBoss ? (BOSS_DEFS.find(b => b.id === e.defId) || BOSS_DEFS[0]) : null;
+    const zdef = !isBoss ? (ZOMBIE_MAP[e.defId] || ZOMBIE_DEFS[0]) : null;
+    const bodyW = 16 * sc, bodyH = 22 * sc, headR = 11 * sc;
+
+    // 魔王底部威壓光環
+    if (isBoss){
+      ctx.strokeStyle = bdef.aura;
+      ctx.lineWidth = 3.5;
+      ctx.globalAlpha = 0.75;
+      ctx.beginPath(); ctx.ellipse(0, 2, 26 * sc, 9 * sc, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    // 陰影
+    ctx.fillStyle = 'rgba(0,0,0,0.34)';
+    ctx.beginPath(); ctx.ellipse(0, 3, bodyW * 1.15, bodyW * 0.4, 0, 0, Math.PI * 2); ctx.fill();
+
+    // 身體大衣
+    ctx.fillStyle = e.hitFlash > 0 ? '#ffffff' : (isBoss ? bdef.color : zdef.coat);
+    ctx.strokeStyle = '#111';
+    ctx.lineWidth = Math.max(1.3, 1.8 * sc);
+    ctx.beginPath();
+    ctx.roundRect(-bodyW * 0.72, -bodyH, bodyW * 1.44, bodyH, 5 * sc);
+    ctx.fill(); ctx.stroke();
+
+    // 頭顱
+    ctx.fillStyle = e.hitFlash > 0 ? '#ffffff' : (isSlow || isFrozen ? '#74c0fc' : (isBoss ? '#94b49f' : zdef.color));
+    ctx.beginPath(); ctx.arc(0, -bodyH - headR * 0.82, headR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // 眼睛
+    const eyeCol = (isBoss || (zdef && zdef.redEyes) || e.enraged) ? '#ff2a55' : '#ffe066';
+    ctx.fillStyle = eyeCol;
+    ctx.beginPath();
+    ctx.arc(-headR * 0.35, -bodyH - headR * 0.85, headR * 0.24, 0, Math.PI * 2);
+    ctx.arc( headR * 0.35, -bodyH - headR * 0.85, headR * 0.24, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 專屬防具／造型配件
+    if (!isBoss){
+      if (e.defId === 'cone'){
+        ctx.fillStyle = '#ff7b00'; ctx.strokeStyle = '#5c2800';
+        ctx.beginPath();
+        ctx.moveTo(-headR * 0.9, -bodyH - headR * 1.5);
+        ctx.lineTo(0, -bodyH - headR * 2.85);
+        ctx.lineTo(headR * 0.9, -bodyH - headR * 1.5);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else if (e.defId === 'bucket'){
+        ctx.fillStyle = '#adb5bd'; ctx.strokeStyle = '#343a40';
+        ctx.fillRect(-headR * 0.85, -bodyH - headR * 2.45, headR * 1.7, headR * 1.15);
+        ctx.strokeRect(-headR * 0.85, -bodyH - headR * 2.45, headR * 1.7, headR * 1.15);
+      } else if (e.defId === 'football'){
+        ctx.fillStyle = '#c92a2a'; ctx.strokeStyle = '#2b0505';
+        ctx.beginPath(); ctx.arc(0, -bodyH - headR * 0.98, headR * 1.12, Math.PI, 0); ctx.fill(); ctx.stroke();
+      } else if (e.defId === 'newspaper' && !e.enraged){
+        ctx.fillStyle = '#f8f9fa'; ctx.strokeStyle = '#495057';
+        ctx.fillRect(-bodyW * 0.9, -bodyH * 0.85, bodyW * 1.8, bodyH * 0.62);
+        ctx.strokeRect(-bodyW * 0.9, -bodyH * 0.85, bodyW * 1.8, bodyH * 0.62);
+      } else if (zdef.giant){
+        // 巨人電線桿武器
+        ctx.strokeStyle = '#6c4928'; ctx.lineWidth = 4 * sc;
+        ctx.beginPath(); ctx.moveTo(bodyW * 0.85, -bodyH * 0.4); ctx.lineTo(bodyW * 1.45, -bodyH * 1.65); ctx.stroke();
+      }
+    } else {
+      // 魔王王冠
+      ctx.fillStyle = '#ffe066'; ctx.strokeStyle = '#6b4200';
+      ctx.beginPath();
+      ctx.moveTo(-headR * 0.85, -bodyH - headR * 1.6);
+      ctx.lineTo(-headR * 0.55, -bodyH - headR * 2.45);
+      ctx.lineTo(0, -bodyH - headR * 1.9);
+      ctx.lineTo(headR * 0.55, -bodyH - headR * 2.45);
+      ctx.lineTo(headR * 0.85, -bodyH - headR * 1.6);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+
+    // 血條（魔王、巨人或受傷殭屍）
+    if (isBoss || e.hp < e.maxHp || (zdef && zdef.giant)){
+      const bw = Math.max(24, 28 * sc);
+      const by = -bodyH - headR * (isBoss ? 2.85 : 2.3);
+      ctx.fillStyle = 'rgba(0,0,0,0.68)';
+      ctx.fillRect(-bw * 0.5, by, bw, 5.5);
+      ctx.fillStyle = isBoss ? '#ff4f5e' : '#ff922b';
+      ctx.fillRect(-bw * 0.5, by, bw * clamp(e.hp / e.maxHp, 0, 1), 5.5);
+    }
+  }
+
+  // 特技 4：極寒冰凍立體冰塊包覆特效
+  if (isFrozen){
+    const iw = 24 * sc, ih = 44 * sc;
+    ctx.fillStyle = 'rgba(114, 239, 221, 0.44)';
+    ctx.strokeStyle = '#e0fbfc';
+    ctx.lineWidth = 2;
+    ctx.fillRect(-iw * 0.7, -ih, iw * 1.4, ih + 4);
+    ctx.strokeRect(-iw * 0.7, -ih, iw * 1.4, ih + 4);
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    ctx.beginPath(); ctx.moveTo(-iw*0.5, -ih+4); ctx.lineTo(-iw*0.1, -ih+4); ctx.lineTo(-iw*0.5, -ih*0.4); ctx.closePath(); ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+function drawBulletsAndBowling(){
+  // 子彈與追尾拖尾
+  G.bullets.forEach(b => {
+    const p = project(b.nx, b.z);
+    if (b.trail && b.trail.length > 1){
+      ctx.save();
+      ctx.strokeStyle = b.pea === 'nuke' ? 'rgba(255,190,11,0.65)' : (b.pea === 'homing' ? 'rgba(241,91,181,0.55)' : 'rgba(255,120,20,0.5)');
+      ctx.lineWidth = b.pea === 'nuke' ? 6 : 3;
+      ctx.beginPath();
+      b.trail.forEach((tp, idx) => idx === 0 ? ctx.moveTo(tp.x, tp.y) : ctx.lineTo(tp.x, tp.y));
+      ctx.stroke();
+      ctx.restore();
+    }
+    const r = (b.pea === 'nuke' ? 11 : (b.pea === 'melon' || b.pea === 'cob' ? 8.5 : 5.5)) * p.scale;
+    const colMap = { pea:'#80ed99', ice:'#72efdd', fire:'#ff6b00', nut:'#d9a05f', sun:'#ffe066', melon:'#48bfe3', homing:'#ff70a6', cob:'#ffd43b', nuke:'#ff4f5e' };
+    ctx.fillStyle = colMap[b.pea] || '#80ed99';
+    ctx.strokeStyle = '#111';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(p.x, p.y - 12 * p.scale, Math.max(2.5, r), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  });
+
+  // 特技 5：3D 旋轉巨型堅果保齡球
+  G.bowlingBalls.forEach(ball => {
+    const p = project(ball.nx, ball.z);
+    const r = 21 * p.scale;
+    ctx.save();
+    ctx.translate(p.x, p.y - r * 0.85);
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.beginPath(); ctx.ellipse(0, r * 0.8, r * 0.9, r * 0.35, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.rotate(ball.rot);
+    ctx.fillStyle = '#c98a4b';
+    ctx.strokeStyle = '#3d220a';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // 鐵箍與旋轉紋路
+    ctx.strokeStyle = '#adb5bd';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.moveTo(-r * 0.85, 0); ctx.lineTo(r * 0.85, 0); ctx.stroke();
+    ctx.fillStyle = '#f4d3a1';
+    ctx.beginPath(); ctx.arc(-r * 0.3, -r * 0.32, r * 0.24, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  });
+}
+
+function drawVfxOverlays(){
+  // 聖光柱
+  G.beams.forEach(bm => {
+    const a = clamp(bm.life / bm.maxLife, 0, 1);
+    ctx.save();
+    const grad = ctx.createLinearGradient(0, 0, 0, CH);
+    grad.addColorStop(0, `rgba(255, 240, 140, ${0.55 * a})`);
+    grad.addColorStop(1, `rgba(255, 210, 40, 0)`);
+    ctx.fillStyle = grad;
+    ctx.fillRect(bm.x - 24, 0, 48, CH);
+    ctx.restore();
+  });
+
+  // 粒子＆多層半透明核爆環
+  G.particles.forEach(pt => {
+    const a = clamp(pt.life / pt.maxLife, 0, 1);
+    ctx.save();
+    if (pt.kind === 'ring'){
+      const curR = pt.r * (1.25 - a * 0.75);
+      const rg = ctx.createRadialGradient(pt.x, pt.y, curR * 0.1, pt.x, pt.y, curR);
+      rg.addColorStop(0, `rgba(255,255,240,${0.85 * a})`);
+      rg.addColorStop(0.5, pt.col2);
+      rg.addColorStop(1, 'rgba(255,50,20,0)');
+      ctx.globalAlpha = a * 0.82;
+      ctx.fillStyle = rg;
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, curR, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.globalAlpha = a;
+      ctx.fillStyle = pt.col;
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  });
+
+  // 特技 4 極寒冰凍霜凍全屏濾鏡與倒數徽章
+  if (G.time < G.freezeUntil){
+    const rem = G.freezeUntil - G.time;
+    ctx.save();
+    ctx.fillStyle = 'rgba(114, 239, 221, 0.14)';
+    ctx.fillRect(0, 0, CW, CH);
+    ctx.strokeStyle = 'rgba(144, 224, 239, 0.65)';
+    ctx.lineWidth = 10;
+    ctx.strokeRect(5, 5, CW - 10, CH - 10);
+    ctx.fillStyle = 'rgba(10, 45, 66, 0.82)';
+    ctx.beginPath(); ctx.roundRect(CW * 0.5 - 78, CH * 0.20, 156, 30, 15); ctx.fill();
+    ctx.fillStyle = '#caf0f8';
+    ctx.font = '900 13.5px "Noto Sans TC", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(`❄️ 全體凍結 ${rem.toFixed(1)}s`, CW * 0.5, CH * 0.20 + 15);
+    ctx.restore();
+  }
+
+  // 底端危機紅光警戒
+  if (G.dangerLevel > 0.05){
+    ctx.save();
+    const g = ctx.createLinearGradient(0, CH * 0.72, 0, CH);
+    g.addColorStop(0, 'rgba(255, 42, 85, 0)');
+    g.addColorStop(1, `rgba(255, 42, 85, ${0.42 * G.dangerLevel})`);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, CH * 0.72, CW, CH * 0.28);
+    ctx.restore();
+  }
+
+  // 浮空傷害與獲得文字
+  G.floats.forEach(f => {
+    const a = clamp(f.life / f.maxLife, 0, 1);
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.font = `900 ${f.size}px "Noto Sans TC", sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+    ctx.strokeText(f.text, f.x, f.y);
+    ctx.fillStyle = f.color;
+    ctx.fillText(f.text, f.x, f.y);
+    ctx.restore();
+  });
+}
+
+function render(){
+  if (!G) return;
+  ctx.save();
+  if (G.shake > 0.2){
+    ctx.translate(rand(-G.shake, G.shake), rand(-G.shake, G.shake));
+  }
+  drawRoadAndScenery();
+  drawGroundCracks();
+
+  // 依 z 深度從遠到近排序渲染（光門、寶箱、殭屍）
+  const drawList = [];
+  G.gates.forEach(g => drawList.push({ z:g.z, fn:()=> drawGateRow(g) }));
+  G.crates.forEach(c => drawList.push({ z:c.z, fn:()=> drawCrate(c) }));
+  G.enemies.forEach(e => drawList.push({ z:e.z, fn:()=> drawEnemy(e) }));
+  drawList.sort((a, b) => a.z - b.z);
+  drawList.forEach(item => item.fn());
+
+  drawBulletsAndBowling();
+  drawPlayerArmy();
+  drawVfxOverlays();
+  ctx.restore();
+}
+
+/* ==================== 12. HUD 與特技按鈕即時同步 ==================== */
+let lastHudTick = 0;
+function updateHudDom(){
+  if (!G) return;
+  const total = getTotalPlants();
+  byId('hudPlants').textContent = String(total);
+  byId('hudCap').textContent = String(CFG.maxPlants);
+  byId('hudSun').textContent = String(G.sun);
+  byId('hudGold').textContent = String(G.gold);
+  byId('leftMaxCap').textContent = String(CFG.maxPlants);
+  byId('leftTotalPlants').textContent = `${total} / ${CFG.maxPlants}`;
+  byId('leftStageTag').textContent = `1-${G.stage}`;
+
+  const bdef = BOSS_DEFS[clamp(G.stage - 1, 0, BOSS_DEFS.length - 1)];
+  byId('stageLabel').textContent = `關卡 1-${G.stage}：${bdef.name}`;
+  byId('stageProgFill').style.width = `${G.progress.toFixed(1)}%`;
+  byId('stagePct').textContent = `${Math.floor(G.progress)}%`;
+
+  if (G.bossRef && G.bossRef.hp > 0){
+    byId('bossBarWrap').classList.add('show');
+    byId('bossBarFill').style.width = `${clamp(G.bossRef.hp / G.bossRef.maxHp, 0, 1) * 100}%`;
+    byId('bossBarHp').textContent = Math.ceil(G.bossRef.hp).toLocaleString();
+  } else {
+    byId('bossBarWrap').classList.remove('show');
+  }
+
+  // 左側兵種編制表
+  const sqList = byId('leftSquadList');
+  if (sqList && document.body.classList.contains('layout-wide')){
+    let html = '';
+    PLANT_DEFS.forEach(p => {
+      html += `<div class="squad-row"><span><i class="sq-dot" style="background:${p.color}"></i>${p.name}</span><span class="sq-cnt">${G.squad[p.id] || 0}</span></div>`;
+    });
+    sqList.innerHTML = html;
+  }
+}
+
+function updateSkillDom(){
+  if (!G) return;
+  const nutCnt = G.squad.tri_nut || 0;
+  byId('sSkSub3').textContent = `全體殭屍停止前進 ${CFG.freezeSec} 秒`;
+  byId('cSkAmmo4').textContent = `🌰${nutCnt}`;
+
+  for (let i = 0; i < 5; i++){
+    const left = G.skillCdLeft[i];
+    const maxCd = Math.max(1, CFG.skillCds[i]);
+    const pct = left > 0 ? clamp((left / maxCd) * 100, 0, 100) : 0;
+    const isCd = left > 0.05;
+    const noAmmo = (i === 4 && nutCnt <= 0);
+
+    const cBtn = byId('cSk' + i);
+    const sBtn = byId('sSk' + i);
+    const cCd = byId('cSkCd' + i);
+    const sCd = byId('sSkCd' + i);
+    const cMask = byId('cSkMask' + i);
+    const sMask = byId('sSkMask' + i);
+
+    if (cBtn){ cBtn.classList.toggle('on-cd', isCd); cBtn.classList.toggle('no-ammo', noAmmo); }
+    if (sBtn){ sBtn.classList.toggle('on-cd', isCd); sBtn.classList.toggle('no-ammo', noAmmo); }
+    if (cMask) cMask.style.height = pct.toFixed(1) + '%';
+    if (sMask) sMask.style.height = pct.toFixed(1) + '%';
+
+    if (cCd) cCd.textContent = isCd ? `${Math.ceil(left)}s` : `${maxCd}s`;
+    if (sCd){
+      if (i === 4){
+        sCd.textContent = isCd ? `🌰${nutCnt} | ${Math.ceil(left)}s` : `🌰${nutCnt} | ${maxCd}s`;
+      } else {
+        sCd.textContent = isCd ? `冷卻 ${Math.ceil(left)}s` : `CD ${maxCd}s`;
+      }
+    }
+  }
+}
+
+/* ==================== 13. 多點觸控隔離與 PC 鍵盤控制 ==================== */
+let activeMovePointerId = null;
+const keysDown = { left:false, right:false };
+
+function pointerXToNorm(clientX){
+  const rect = canvas.getBoundingClientRect();
+  const rel = (clientX - rect.left) / Math.max(1, rect.width);
+  return clamp((rel - 0.5) / 0.44, -0.82, 0.82);
+}
+
+canvas.addEventListener('pointerdown', ev => {
+  if (!G || G.state !== 'playing') return;
+  if (activeMovePointerId === null){
+    activeMovePointerId = ev.pointerId;
+    try { canvas.setPointerCapture(ev.pointerId); } catch(e){}
+    G.targetX = pointerXToNorm(ev.clientX);
+  }
+});
+canvas.addEventListener('pointermove', ev => {
+  if (!G || G.state !== 'playing') return;
+  if (ev.pointerId === activeMovePointerId){
+    G.targetX = pointerXToNorm(ev.clientX);
+  }
+});
+function releaseMovePointer(ev){
+  if (ev.pointerId === activeMovePointerId) activeMovePointerId = null;
+}
+canvas.addEventListener('pointerup', releaseMovePointer);
+canvas.addEventListener('pointercancel', releaseMovePointer);
+
+// 所有特技按鈕（畫布內＋右側欄）皆採 pointerdown 零延遲觸控且隔離移動手勢
+document.querySelectorAll('[data-skill]').forEach(btn => {
+  const idx = Number(btn.getAttribute('data-skill'));
+  btn.addEventListener('pointerdown', ev => {
+    ev.stopPropagation();
+    ev.preventDefault();
+    castSkill(idx);
+  });
+});
+
+window.addEventListener('keydown', ev => {
+  if (!byId('adminOverlay').hidden) return;
+  const tag = (document.activeElement && document.activeElement.tagName) || '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+  if (ev.code === 'ArrowLeft' || ev.code === 'KeyA'){ keysDown.left = true; ev.preventDefault(); }
+  else if (ev.code === 'ArrowRight' || ev.code === 'KeyD'){ keysDown.right = true; ev.preventDefault(); }
+  else if (ev.code === 'Digit1' || ev.code === 'Numpad1'){ castSkill(0); }
+  else if (ev.code === 'Digit2' || ev.code === 'Numpad2'){ castSkill(1); }
+  else if (ev.code === 'Digit3' || ev.code === 'Numpad3'){ castSkill(2); }
+  else if (ev.code === 'Digit4' || ev.code === 'Numpad4'){ castSkill(3); }
+  else if (ev.code === 'Digit5' || ev.code === 'Numpad5'){ castSkill(4); }
+  else if (ev.code === 'Space'){
+    ev.preventDefault();
+    togglePause();
+  }
+});
+window.addEventListener('keyup', ev => {
+  if (ev.code === 'ArrowLeft' || ev.code === 'KeyA') keysDown.left = false;
+  if (ev.code === 'ArrowRight' || ev.code === 'KeyD') keysDown.right = false;
+});
+window.addEventListener('blur', ()=>{ keysDown.left = false; keysDown.right = false; activeMovePointerId = null; });
+
+/* ==================== 14. 後台管理 UI 雙向綁定與匯出匯入 ==================== */
+let adminPausedGame = false;
+
+function linkPair(rangeId, numId, onChange){
+  const r = byId(rangeId), n = byId(numId);
+  if (!r || !n) return;
+  r.addEventListener('input', ()=>{ n.value = r.value; if (onChange) onChange(Number(r.value)); });
+  n.addEventListener('input', ()=>{ r.value = clamp(Number(n.value)||0, Number(r.min), Number(r.max)); if (onChange) onChange(Number(n.value)); });
+}
+
+function updateGateWeightSummary(){
+  const s = Number(byId('cfgWSub').value)||0;
+  const d = Number(byId('cfgWDiv').value)||0;
+  const a = Number(byId('cfgWAdd').value)||0;
+  const m = Number(byId('cfgWMul').value)||0;
+  const tot = Math.max(1, s + d + a + m);
+  byId('gateWeightSummary').textContent =
+    `－:${Math.round(s/tot*100)}% ｜ ÷:${Math.round(d/tot*100)}% ｜ ＋:${Math.round(a/tot*100)}% ｜ ×2:${Math.round(m/tot*100)}%`;
+}
+
+function populateAdminForm(){
+  const setP = (rid, nid, val)=>{ byId(rid).value = val; byId(nid).value = val; };
+  setP('cfgFreezeSecR','cfgFreezeSec', CFG.freezeSec);
+  for (let i = 0; i < 5; i++) setP('cfgCd'+i+'R','cfgCd'+i, CFG.skillCds[i]);
+  setP('cfgMaxPlantsR','cfgMaxPlants', CFG.maxPlants);
+  setP('cfgInitPlantsR','cfgInitPlants', CFG.initPlants);
+  setP('cfgPlantSpdR','cfgPlantSpd', CFG.plantSpeedPct);
+  setP('cfgPlantAtkR','cfgPlantAtk', CFG.plantAtkPct);
+
+  setP('cfgShootGatePctR','cfgShootGatePct', CFG.shootGatePct);
+  setP('cfgFixedGatePctR','cfgFixedGatePct', 100 - CFG.shootGatePct);
+  setP('cfgWSubR','cfgWSub', CFG.wSub);
+  setP('cfgWDivR','cfgWDiv', CFG.wDiv);
+  setP('cfgWAddR','cfgWAdd', CFG.wAdd);
+  setP('cfgWMulR','cfgWMul', CFG.wMul);
+  byId('cfgDynWidth').checked = CFG.dynWidth;
+  byId('cfgDynSpeed').value = CFG.dynSpeed;
+  setP('cfgAddDmgR','cfgAddDmg', CFG.addDmgThreshold);
+  setP('cfgMulDmgR','cfgMulDmg', CFG.mulDmgThreshold);
+  updateGateWeightSummary();
+
+  setP('cfgZHpMultR','cfgZHpMult', CFG.zHpMult);
+  setP('cfgBossHpMultR','cfgBossHpMult', CFG.bossHpMult);
+  setP('cfgDemonHpMultR','cfgDemonHpMult', CFG.demonHpMult);
+
+  // 8 植物單位表
+  byId('adminPlantUnitGrid').innerHTML = PLANT_DEFS.map(p => {
+    const cu = CFG.plantUnits[p.id] || { atk:p.atk, rate:p.rate };
+    return `<div class="unit-row"><b>${p.name}</b><div class="unit-inputs">` +
+      `<span>攻</span><input type="number" data-pu-atk="${p.id}" min="1" max="9999" value="${cu.atk}" />` +
+      `<span>速</span><input type="number" data-pu-rate="${p.id}" min="0.2" max="20" step="0.1" value="${cu.rate}" />` +
+      `</div></div>`;
+  }).join('');
+
+  // 8 殭屍血量表
+  byId('adminZombieUnitGrid').innerHTML = ZOMBIE_DEFS.map(z => {
+    const hp = CFG.zombieHps[z.id] ?? z.hp;
+    return `<div class="unit-row"><b>${z.name}${z.giant ? ' (1.5×)' : ''}</b><div class="unit-inputs">` +
+      `<span>基礎血量</span><input type="number" data-zu-hp="${z.id}" min="10" max="999999" step="10" value="${hp}" />` +
+      `</div></div>`;
+  }).join('');
+
+  // 5 魔王血量表
+  byId('adminBossUnitGrid').innerHTML = BOSS_DEFS.map(b => {
+    const hp = CFG.bossHps[b.id] ?? b.hp;
+    return `<div class="unit-row"><b>關卡 1-${b.stage}：${b.name}</b><div class="unit-inputs">` +
+      `<span>基礎血量</span><input type="number" data-bu-hp="${b.id}" min="100" max="9999999" step="100" value="${hp}" />` +
+      `</div></div>`;
+  }).join('');
+}
+
+function readAdminFormToConfig(){
+  const next = {
+    maxPlants: Number(byId('cfgMaxPlants').value),
+    initPlants: Number(byId('cfgInitPlants').value),
+    plantSpeedPct: Number(byId('cfgPlantSpd').value),
+    plantAtkPct: Number(byId('cfgPlantAtk').value),
+    freezeSec: Number(byId('cfgFreezeSec').value),
+    skillCds: [0,1,2,3,4].map(i => Number(byId('cfgCd'+i).value)),
+    shootGatePct: Number(byId('cfgShootGatePct').value),
+    wSub: Number(byId('cfgWSub').value),
+    wDiv: Number(byId('cfgWDiv').value),
+    wAdd: Number(byId('cfgWAdd').value),
+    wMul: Number(byId('cfgWMul').value),
+    dynWidth: byId('cfgDynWidth').checked,
+    dynSpeed: byId('cfgDynSpeed').value,
+    addDmgThreshold: Number(byId('cfgAddDmg').value),
+    mulDmgThreshold: Number(byId('cfgMulDmg').value),
+    zHpMult: Number(byId('cfgZHpMult').value),
+    bossHpMult: Number(byId('cfgBossHpMult').value),
+    demonHpMult: Number(byId('cfgDemonHpMult').value),
+    plantUnits: {},
+    zombieHps: {},
+    bossHps: {}
+  };
+  document.querySelectorAll('[data-pu-atk]').forEach(el => {
+    const id = el.getAttribute('data-pu-atk');
+    const rEl = document.querySelector(`[data-pu-rate="${id}"]`);
+    next.plantUnits[id] = { atk: Number(el.value), rate: Number(rEl ? rEl.value : 1) };
+  });
+  document.querySelectorAll('[data-zu-hp]').forEach(el => {
+    next.zombieHps[el.getAttribute('data-zu-hp')] = Number(el.value);
+  });
+  document.querySelectorAll('[data-bu-hp]').forEach(el => {
+    next.bossHps[el.getAttribute('data-bu-hp')] = Number(el.value);
+  });
+  applyConfigObj(next, true);
+  saveConfig();
+}
+
+function showAdminMsg(txt){
+  const m = byId('adminMsg');
+  m.textContent = txt;
+  m.hidden = false;
+  setTimeout(()=>{ m.hidden = true; }, 3000);
+}
+
+function openAdmin(){
+  adminPausedGame = (G && G.state === 'playing');
+  if (adminPausedGame) G.state = 'paused';
+  populateAdminForm();
+  byId('adminOverlay').hidden = false;
+}
+
+function closeAdmin(){
+  byId('adminOverlay').hidden = true;
+  if (adminPausedGame && G && G.state === 'paused'){
+    G.state = 'playing';
+  }
+  adminPausedGame = false;
+}
+
+// 綁定滑桿雙向同步
+linkPair('cfgFreezeSecR','cfgFreezeSec');
+for (let i = 0; i < 5; i++) linkPair('cfgCd'+i+'R','cfgCd'+i);
+linkPair('cfgMaxPlantsR','cfgMaxPlants');
+linkPair('cfgInitPlantsR','cfgInitPlants');
+linkPair('cfgPlantSpdR','cfgPlantSpd');
+linkPair('cfgPlantAtkR','cfgPlantAtk');
+linkPair('cfgAddDmgR','cfgAddDmg');
+linkPair('cfgMulDmgR','cfgMulDmg');
+linkPair('cfgZHpMultR','cfgZHpMult');
+linkPair('cfgBossHpMultR','cfgBossHpMult');
+linkPair('cfgDemonHpMultR','cfgDemonHpMult');
+['cfgWSub','cfgWDiv','cfgWAdd','cfgWMul'].forEach(id => linkPair(id+'R', id, updateGateWeightSummary));
+
+// 可射擊 vs 固定鎖定雙向鎖定 100%
+linkPair('cfgShootGatePctR','cfgShootGatePct', v => {
+  const f = clamp(100 - Math.round(v), 0, 100);
+  byId('cfgFixedGatePctR').value = f;
+  byId('cfgFixedGatePct').value = f;
+});
+linkPair('cfgFixedGatePctR','cfgFixedGatePct', v => {
+  const s = clamp(100 - Math.round(v), 0, 100);
+  byId('cfgShootGatePctR').value = s;
+  byId('cfgShootGatePct').value = s;
+});
+
+document.querySelectorAll('.gate-ratio-pre').forEach(btn => {
+  btn.addEventListener('click', ()=>{
+    const s = Number(btn.getAttribute('data-v'));
+    byId('cfgShootGatePctR').value = s; byId('cfgShootGatePct').value = s;
+    byId('cfgFixedGatePctR').value = 100 - s; byId('cfgFixedGatePct').value = 100 - s;
+  });
+});
+
+byId('cdPreFast').addEventListener('click', ()=>{ [3,4,5,4,3].forEach((v,i)=>{ byId('cfgCd'+i+'R').value=v; byId('cfgCd'+i).value=v; }); });
+byId('cdPreNorm').addEventListener('click', ()=>{ [14,18,22,16,12].forEach((v,i)=>{ byId('cfgCd'+i+'R').value=v; byId('cfgCd'+i).value=v; }); });
+byId('cdPreHard').addEventListener('click', ()=>{ [25,30,35,28,20].forEach((v,i)=>{ byId('cfgCd'+i+'R').value=v; byId('cfgCd'+i).value=v; }); });
+
+document.querySelectorAll('.zhp-pre').forEach(btn => {
+  btn.addEventListener('click', ()=>{
+    const v = Number(btn.getAttribute('data-v'));
+    ['cfgZHpMult','cfgBossHpMult','cfgDemonHpMult'].forEach(id => { byId(id+'R').value = v; byId(id).value = v; });
+  });
+});
+
+byId('adminTabs').addEventListener('click', ev => {
+  const tab = ev.target.closest('.atab');
+  if (!tab) return;
+  document.querySelectorAll('.atab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  const k = tab.getAttribute('data-tab');
+  byId('panePlants').hidden = (k !== 'plants');
+  byId('paneGates').hidden = (k !== 'gates');
+  byId('paneZombies').hidden = (k !== 'zombies');
+});
+
+byId('adminSaveBtn').addEventListener('click', ()=>{
+  readAdminFormToConfig();
+  showAdminMsg('✅ 已套用並儲存設定（場上數值與冷卻已即時更新）！');
+});
+byId('adminResetBtn').addEventListener('click', ()=>{
+  CFG = makeDefaultConfig();
+  applyConfigObj(CFG, true);
+  saveConfig();
+  populateAdminForm();
+  showAdminMsg('🔄 已還原所有原廠預設數值！');
+});
+byId('adminExportBtn').addEventListener('click', ()=>{
+  readAdminFormToConfig();
+  const blob = new Blob([JSON.stringify(CFG, null, 2)], { type:'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'pvz-lastwar-v6.1-config.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showAdminMsg('📤 已匯出設定檔 pvz-lastwar-v6.1-config.json');
+});
+byId('adminImportBtn').addEventListener('click', ()=> byId('adminImportFile').click());
+byId('adminImportFile').addEventListener('change', ev => {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const obj = JSON.parse(String(reader.result));
+      applyConfigObj(obj, true);
+      saveConfig();
+      populateAdminForm();
+      showAdminMsg('📥 設定檔匯入成功並已即時生效！');
+    } catch(e){
+      showAdminMsg('❌ 匯入失敗：JSON 格式錯誤');
+    }
+  };
+  reader.readAsText(file);
+  ev.target.value = '';
+});
+byId('adminCloseBtn').addEventListener('click', closeAdmin);
+
+/* ==================== 15. 頂部按鈕與開局流程綁定 ==================== */
+function startStage(stageNum, keepRes){
+  initStage(stageNum, keepRes);
+  byId('startModal').hidden = true;
+  byId('endModal').hidden = true;
+  G.state = 'playing';
+  byId('pauseBtn').textContent = '⏸';
+  getAudio();
+  showToast(`🚀 關卡 1-${G.stage} 出擊！左右移動隨機獲得三體植物！`);
+}
+
+function togglePause(){
+  if (!G || (G.state !== 'playing' && G.state !== 'paused')) return;
+  if (G.state === 'playing'){
+    G.state = 'paused';
+    byId('pauseBtn').textContent = '▶';
+    showToast('⏸ 遊戲已暫停');
+  } else {
+    G.state = 'playing';
+    byId('pauseBtn').textContent = '⏸';
+    showToast('▶ 繼續戰鬥！');
+  }
+}
+
+byId('startPlayBtn').addEventListener('click', ()=> startStage(1, false));
+byId('startAdminBtn').addEventListener('click', openAdmin);
+byId('adminBtn').addEventListener('click', openAdmin);
+byId('sideAdminBtn').addEventListener('click', openAdmin);
+byId('endAdminBtn').addEventListener('click', openAdmin);
+
+byId('endPrimaryBtn').addEventListener('click', ()=>{
+  const next = (G && G.stage < 5) ? G.stage + 1 : 1;
+  startStage(next, next > 1);
+});
+byId('endRetryBtn').addEventListener('click', ()=>{
+  startStage(G ? G.stage : 1, false);
+});
+
+byId('pauseBtn').addEventListener('click', togglePause);
+byId('speedBtn').addEventListener('click', ()=>{
+  gameSpeed = (gameSpeed === 1) ? 2 : 1;
+  byId('speedBtn').textContent = `⏩ ${gameSpeed}×`;
+  byId('speedBtn').classList.toggle('active', gameSpeed === 2);
+  showToast(`⚡ 戰鬥速度切換為 ${gameSpeed} 倍速`);
+});
+byId('soundBtn').addEventListener('click', ()=>{
+  soundOn = !soundOn;
+  byId('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+  showToast(soundOn ? '🔊 音效已開啟' : '🔇 音效已靜音');
+});
+byId('modeSwitchBtn').addEventListener('click', ()=>{
+  const idx = (DEVICE_MODES.indexOf(userDeviceOverride) + 1) % DEVICE_MODES.length;
+  userDeviceOverride = DEVICE_MODES[idx];
+  applyDeviceLayout();
+  showToast(`🎮 畫面模式：${userDeviceOverride === 'auto' ? '自動偵測 → ' + getDeviceLabel(activeDevice) : getDeviceLabel(activeDevice)}`);
+});
+byId('toggleCanvasSkillBtn').addEventListener('click', ()=>{
+  hideCanvasSkillsOnWide = !hideCanvasSkillsOnWide;
+  applyDeviceLayout();
+});
+byId('fsBtn').addEventListener('click', ()=>{
+  const el = document.documentElement;
+  if (document.fullscreenElement || document.webkitFullscreenElement){
+    (document.exitFullscreen || document.webkitExitFullscreen || (()=>{})).call(document);
+  } else if (el.requestFullscreen || el.webkitRequestFullscreen){
+    try {
+      (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+    } catch(e){
+      userDeviceOverride = 'ipad-clean';
+      applyDeviceLayout();
+      showToast('🖼️ 已切換為純淨滿版模式（iPad 可點分享→加入主畫面體驗無邊框全螢幕）');
+    }
+  } else {
+    userDeviceOverride = (userDeviceOverride === 'ipad-clean') ? 'auto' : 'ipad-clean';
+    applyDeviceLayout();
+    showToast('🖼️ 已切換純淨滿版模式（iPadOS Safari 可加入主畫面獲得完整全螢幕）');
+  }
+});
+
+/* ==================== 16. 主動畫迴圈與啟動 ==================== */
+let lastTs = performance.now();
+function loop(ts){
+  const rawDt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+  lastTs = ts;
+  updateGame(rawDt);
+  render();
+  if (ts - lastHudTick > 80){
+    lastHudTick = ts;
+    updateHudDom();
+    updateSkillDom();
+  }
+  requestAnimationFrame(loop);
+}
+
+window.addEventListener('resize', applyDeviceLayout);
+window.addEventListener('orientationchange', ()=> setTimeout(applyDeviceLayout, 150));
+
+initStage(1, false);
+applyDeviceLayout();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
